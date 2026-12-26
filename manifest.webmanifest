@@ -1,0 +1,26 @@
+{
+  "name": "Realms of Valor — D&D Tabletop",
+  "short_name": "Realms of Valor",
+  "description": "Online Multiplayer Dungeons & Dragons Virtual Tabletop to play with friends anywhere via room code.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#110e16",
+  "theme_color": "#16121e",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
