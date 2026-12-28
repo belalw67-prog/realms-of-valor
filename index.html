@@ -2,270 +2,371 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#16121e" />
+  <meta name="description" content="Realms of Valor — A free, open-source online multiplayer Dungeons & Dragons virtual tabletop website, desktop app, and mobile PWA. Create a room code and roll for initiative with friends anywhere." />
+  <meta property="og:title" content="Realms of Valor — Free Online D&amp;D Virtual Tabletop" />
+  <meta property="og:description" content="Gather your party online with 5-character room codes, tactical battlemaps, 6 classic hero classes, built-in dice roller, and optional AI Monster turns. Free forever." />
+  <meta property="og:image" content="./icons/icon-512.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Realms of Valor" />
-  <title>Realms of Valor — Multiplayer D&amp;D App</title>
+  <title>Realms of Valor — Free Online D&amp;D Virtual Tabletop</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" href="./icons/favicon.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./site.css" />
+  <script>
+    // Backwards compatibility: existing invite links with ?room=CODE launch straight into the tabletop!
+    if (new URLSearchParams(window.location.search).get('room')) {
+      window.location.replace('./play.html' + window.location.search);
+    }
+  </script>
 </head>
 <body>
-  <!-- LOBBY OVERLAY -->
-  <div id="lobby-screen" class="lobby-overlay">
-    <div class="lobby-card">
-      <div class="lobby-header">
-        <div class="lobby-top-actions">
-          <span id="network-badge" class="net-pill">🌐 Online Global Rooms Ready</span>
-          <button id="install-pwa-lobby-btn" class="install-btn hidden" type="button">📲 Install App</button>
-        </div>
-        <span class="dragon-crest">🐉</span>
-        <h1>Realms of Valor</h1>
-        <p class="subtitle">Multiplayer D&amp;D Virtual Tabletop App</p>
+  <!-- STICKY NAVIGATION BAR -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#top" class="site-brand">
+        <img src="./icons/favicon.png" alt="Realms of Valor D20 Crest" class="nav-logo" />
+        <span>Realms of Valor</span>
+      </a>
+
+      <nav id="site-nav" class="site-nav">
+        <a href="#features">Features</a>
+        <a href="#heroes">Heroes</a>
+        <a href="#maps">Maps</a>
+        <a href="#bestiary">Bestiary</a>
+        <a href="#dice-demo">Dice Demo</a>
+        <a href="#download">Download</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="nav-install-btn" class="btn-outline small hidden" type="button">📲 Install</button>
+        <a href="./play.html" class="btn-gold small">⚔️ Play Now</a>
+        <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="Toggle Menu">☰</button>
       </div>
-
-      <div class="lobby-tabs">
-        <button id="tab-create" class="tab-btn active" type="button">Create New Table</button>
-        <button id="tab-join" class="tab-btn" type="button">Join Friend's Room</button>
-      </div>
-
-      <form id="lobby-form">
-        <div id="join-code-group" class="form-group hidden">
-          <label for="room-code-input">5-Character Room Code</label>
-          <input id="room-code-input" type="text" maxlength="6" placeholder="e.g. K7X4P" autocomplete="off" />
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="player-name-input">Character / DM Name</label>
-            <input id="player-name-input" type="text" maxlength="22" placeholder="e.g. Thorin Oakenshield" required />
-          </div>
-
-          <div class="form-group">
-            <label for="role-select">Your Seat</label>
-            <select id="role-select">
-              <option value="player">🛡️ Adventurer (Hero Token)</option>
-              <option value="dm">👑 Dungeon Master (World Control)</option>
-            </select>
-          </div>
-        </div>
-
-        <div id="class-picker-group" class="form-group">
-          <label>Choose Your Hero Class</label>
-          <div id="class-cards" class="class-grid"></div>
-        </div>
-
-        <div class="form-row">
-          <div id="starting-map-group" class="form-group">
-            <label for="starting-map-select">Starting Adventure Map</label>
-            <select id="starting-map-select"></select>
-          </div>
-
-          <div class="form-group">
-            <label for="transport-select">Multiplayer Mode</label>
-            <select id="transport-select">
-              <option value="cloud">🌐 Internet Cloud Room (Play Anywhere)</option>
-              <option value="local">🏠 Local Wi-Fi Server (LAN Only)</option>
-            </select>
-          </div>
-        </div>
-
-        <div id="lobby-error" class="error-banner hidden"></div>
-
-        <button id="lobby-submit-btn" class="primary-cta" type="submit">
-          ⚔️ Enter the Realm
-        </button>
-      </form>
     </div>
-  </div>
+  </header>
 
-  <!-- MAIN TABLETOP -->
-  <div id="app-shell" class="app-shell hidden">
-    <!-- TOP BAR -->
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-icon">🐉</span>
+  <main id="top">
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <div class="hero-glow"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">✨ 100% Free &amp; Open-Source &bull; Zero Sign-Up Required</div>
+          <h1>Gather Your Party.<br /><span class="gold-text">Roll for Initiative.</span></h1>
+          <p class="hero-lead">
+            <strong>Realms of Valor</strong> is a fast, modern Dungeons &amp; Dragons virtual tabletop built to play with friends anywhere — on the web, as a Windows desktop app, or installed on your phone.
+          </p>
+
+          <div class="hero-ctas">
+            <a href="./play.html" class="btn-gold large">⚔️ Play Free in Browser</a>
+            <a href="https://github.com/belalw67-prog/realms-of-valor/releases/tag/v1.0.0" class="btn-outline large" target="_blank" rel="noopener">💻 Windows App (.exe)</a>
+          </div>
+
+          <form id="quick-join-form" class="quick-join-bar">
+            <input id="quick-room-code" type="text" maxlength="6" placeholder="HAVE A ROOM CODE? e.g. K7X4P" autocomplete="off" />
+            <button type="submit" class="btn-secondary">Join Party →</button>
+          </form>
+
+          <div class="hero-highlights">
+            <span>🌐 Global Cloud Rooms</span>
+            <span>🤖 Optional Auto Monster AI</span>
+            <span>📱 PC, Mac, iOS &amp; Android</span>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="preview-window">
+            <div class="preview-chrome">
+              <div class="chrome-dots">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+              </div>
+              <div class="chrome-title">🌐 CLOUD &bull; ROOM K7X4P &bull; Round 2</div>
+            </div>
+            <div class="preview-body">
+              <canvas id="hero-preview-canvas" width="560" height="385"></canvas>
+              <div class="preview-caption">
+                <span>Live interactive preview &mdash; click a tile to ping!</span>
+                <span id="preview-ping-label" class="ping-label">⚔️ The Prancing Pony Tavern</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS STRIP -->
+    <section class="stats-strip">
+      <div class="container stats-row">
+        <div class="stat-item"><strong>6</strong><span>Playable Classes</span></div>
+        <div class="stat-item"><strong>4</strong><span>Encounter Maps</span></div>
+        <div class="stat-item"><strong>6</strong><span>Monster Types</span></div>
+        <div class="stat-item"><strong>5-Char</strong><span>Instant Room Codes</span></div>
+        <div class="stat-item"><strong>$0</strong><span>Forever Free</span></div>
+      </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-heading">
+          <div class="section-tag">Built for Game Night</div>
+          <h2>Everything You Need Around the Table</h2>
+          <p>Skip the clunky spreadsheets and expensive VTT subscriptions. Start a session in seconds.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon">🌐</div>
+            <h3>Instant Room Codes</h3>
+            <p>Create a table and send friends a 5-character code or one-click invite link. Works over the internet via encrypted WebRTC or on local Wi-Fi.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🗺️</div>
+            <h3>Tactical Grid &amp; Fog of War</h3>
+            <p>Drag hero tokens with mouse or touch, move with WASD/Arrow keys, target foes directly on the canvas, and conceal unexplored rooms with Fog of War.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🤖</div>
+            <h3>Play With or Without a DM</h3>
+            <p>Assign a dedicated Dungeon Master to narrate and spawn encounters, or play pure co-op using the built-in <strong>Auto Monster Turn</strong> AI.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🎲</div>
+            <h3>Built-In Dice &amp; Crit Engine</h3>
+            <p>One-click d4–d100 tray plus custom formulas like <code>2d6+3</code> or <code>1d20+5</code>. Automatic Natural 20 double-damage crits and fumble callouts.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🛡️</div>
+            <h3>Streamlined Character Sheets</h3>
+            <p>Click any ability score to roll checks, track HP/AC/gold/inventory notes, cast limited-use spells like <em>Fireball</em>, and heal up with Long Rests.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">📱</div>
+            <h3>Play Anywhere Crossplay</h3>
+            <p>Seamlessly mix players across desktop browsers, the native Windows app, iPhones, iPads, and Android phones in the exact same room.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- HERO CLASSES SHOWCASE -->
+    <section id="heroes" class="section section-alt">
+      <div class="container">
+        <div class="section-heading">
+          <div class="section-tag">Choose Your Champion</div>
+          <h2>Six Classic Adventuring Classes</h2>
+          <p>Click any class below to inspect its stats, hit points, armor class, and signature spells &amp; attacks.</p>
+        </div>
+
+        <div id="hero-class-tabs" class="class-tabs"></div>
+        <div id="hero-class-detail" class="class-detail-card"></div>
+      </div>
+    </section>
+
+    <!-- ENCOUNTER MAPS GALLERY -->
+    <section id="maps" class="section">
+      <div class="container">
+        <div class="section-heading">
+          <div class="section-tag">Handcrafted Battlefields</div>
+          <h2>Four Ready-to-Play Realms</h2>
+          <p>Every map is rendered live on a 16&times;11 tactical grid with walls, cover, hazards, treasure chests, and default monster ambushes.</p>
+        </div>
+
+        <div id="maps-gallery" class="maps-grid"></div>
+      </div>
+    </section>
+
+    <!-- BESTIARY -->
+    <section id="bestiary" class="section section-alt">
+      <div class="container">
+        <div class="section-heading">
+          <div class="section-tag">Monsters &amp; Bosses</div>
+          <h2>The Bestiary</h2>
+          <p>From scrappy tavern goblins to a fire-breathing Young Red Dragon — summon any creature straight onto the map mid-session.</p>
+        </div>
+
+        <div id="bestiary-grid" class="bestiary-grid"></div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE DICE DEMO -->
+    <section id="dice-demo" class="section">
+      <div class="container">
+        <div class="dice-demo-card">
+          <div class="dice-demo-left">
+            <div class="section-tag">Try It Live</div>
+            <h2>Test the Dice Engine</h2>
+            <p>Roll classic polyhedral dice or type a custom D&amp;D expression right here before stepping into the dungeon.</p>
+            <div class="demo-dice-grid">
+              <button type="button" class="demo-die-btn" data-die="1d4">d4</button>
+              <button type="button" class="demo-die-btn" data-die="1d6">d6</button>
+              <button type="button" class="demo-die-btn" data-die="1d8">d8</button>
+              <button type="button" class="demo-die-btn" data-die="1d10">d10</button>
+              <button type="button" class="demo-die-btn" data-die="1d12">d12</button>
+              <button type="button" class="demo-die-btn gold" data-die="1d20">Roll d20</button>
+              <button type="button" class="demo-die-btn" data-die="1d100">d100</button>
+            </div>
+            <form id="demo-dice-form" class="demo-dice-form">
+              <input id="demo-dice-input" type="text" value="2d6+3" placeholder="e.g. 1d20+5 or 4d6" />
+              <button type="submit" class="btn-gold">Roll Custom</button>
+            </form>
+          </div>
+
+          <div class="dice-demo-right">
+            <div id="demo-roll-display" class="demo-roll-display">
+              <div class="demo-roll-label">Click any die to roll</div>
+              <div class="demo-roll-number">20</div>
+              <div class="demo-roll-breakdown">Natural 20s trigger double damage in combat!</div>
+            </div>
+            <div id="demo-roll-history" class="demo-roll-history"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY -->
+    <section id="how-to-play" class="section section-alt">
+      <div class="container">
+        <div class="section-heading">
+          <div class="section-tag">Zero Friction</div>
+          <h2>Start Playing in Three Steps</h2>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h3>Create Your Table</h3>
+            <p>Click <strong>Play Now</strong>, pick your hero class (or Dungeon Master seat), choose a realm, and click <em>Enter the Realm</em>.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h3>Share Your Code</h3>
+            <p>Send the 5-character room code or click <strong>Share Invite</strong> in the top bar. Friends join immediately from any browser or device.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h3>Roll for Initiative</h3>
+            <p>Move tokens, click monsters to target, cast spells, track HP, and let the Adventure Log record every heroic crit and hilarious fumble.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD / PLAY ANYWHERE -->
+    <section id="download" class="section">
+      <div class="container">
+        <div class="section-heading">
+          <div class="section-tag">Web &bull; Desktop &bull; Mobile</div>
+          <h2>Play on Any Device — Free</h2>
+          <p>Choose your favorite way to play. Every version connects to the exact same multiplayer rooms.</p>
+        </div>
+
+        <div class="download-grid">
+          <div class="download-card featured">
+            <div class="dl-icon">🌐</div>
+            <h3>Web Tabletop</h3>
+            <p>No downloads or installs. Jump straight into a live game session from Chrome, Edge, Firefox, or Safari.</p>
+            <a href="./play.html" class="btn-gold full">Launch Tabletop →</a>
+            <span class="dl-meta">Works on Windows, Mac, Linux &amp; Chromebooks</span>
+          </div>
+
+          <div class="download-card">
+            <div class="dl-icon">💻</div>
+            <h3>Windows Desktop App</h3>
+            <p>Standalone <code>.exe</code> launcher with D20 crest icon that runs Realms of Valor in its own clean desktop window.</p>
+            <a href="https://github.com/belalw67-prog/realms-of-valor/releases/tag/v1.0.0" class="btn-outline full" target="_blank" rel="noopener">Download v1.0.0 (.exe)</a>
+            <span class="dl-meta">Free &amp; open-source on GitHub Releases</span>
+          </div>
+
+          <div class="download-card">
+            <div class="dl-icon">📱</div>
+            <h3>Mobile &amp; PC App (PWA)</h3>
+            <p>Install directly from your browser for offline shell caching, full-screen play, and touch drag-and-drop.</p>
+            <button id="dl-install-pwa-btn" type="button" class="btn-outline full">📲 Install PWA App</button>
+            <span id="pwa-hint-text" class="dl-meta">iOS: Share → Add to Home Screen &bull; Android: Install App</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section section-alt">
+      <div class="container faq-container">
+        <div class="section-heading">
+          <div class="section-tag">Good to Know</div>
+          <h2>Frequently Asked Questions</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Is Realms of Valor completely free?</summary>
+            <p>Yes! It is 100% free and open-source with zero accounts, subscriptions, or paywalls. It runs on free GitHub Pages hosting and peer-to-peer WebRTC rooms. If you ever compare paid VTTs (like Roll20 Plus or Foundry VTT), free alternatives include Realms of Valor right here or Owlbear Rodeo's free tier.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Do my friends need to download anything or create an account?</summary>
+            <p>No. Just share your invite link or 5-character room code. Anyone can join directly from their browser on PC, Mac, iPhone, or Android in under 5 seconds.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can we play co-op without a human Dungeon Master?</summary>
+            <p>Absolutely! When there is no human DM in the room, anyone can advance turns, switch maps, spawn monsters, and click <strong>Auto Monster Turn</strong> to let the built-in AI move and attack with enemies automatically.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How does online multiplayer work without a paid server?</summary>
+            <p>In <em>Internet Cloud Room</em> mode, the host's browser or desktop app creates a 5-character room via encrypted peer-to-peer WebRTC (PeerJS). Keep the host's tab/app open while playing, and friends anywhere in the world sync in real time!</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I host my own copy or play on local Wi-Fi?</summary>
+            <p>Yes! You can run the included Node.js + Socket.IO server locally (<code>node server.js</code>) for LAN Wi-Fi sessions, or fork the open-source repository on GitHub and host your own customized version on GitHub Pages for free.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA BANNER -->
+    <section class="cta-banner">
+      <div class="container cta-inner">
+        <h2>Your Quest Awaits</h2>
+        <p>Round up your friends, pick your heroes, and roll the first d20 tonight.</p>
+        <div class="hero-ctas center">
+          <a href="./play.html" class="btn-gold large">⚔️ Start a Free Game</a>
+          <a href="https://github.com/belalw67-prog/realms-of-valor" class="btn-outline large" target="_blank" rel="noopener">⭐ View Source on GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="./icons/favicon.png" alt="Logo" class="nav-logo" />
         <div>
-          <div class="brand-title">Realms of Valor</div>
-          <div id="map-subtitle" class="brand-sub">The Prancing Pony Tavern</div>
+          <strong>Realms of Valor</strong>
+          <p>Free, open-source D&amp;D virtual tabletop website &amp; app.</p>
         </div>
       </div>
-
-      <div class="initiative-strip">
-        <div id="combat-status-badge" class="combat-badge">Exploration Mode</div>
-        <div id="initiative-order" class="init-list"></div>
+      <div class="footer-links">
+        <a href="./play.html">Play Tabletop</a>
+        <a href="#heroes">Hero Classes</a>
+        <a href="#maps">Encounter Maps</a>
+        <a href="https://github.com/belalw67-prog/realms-of-valor/releases/tag/v1.0.0" target="_blank" rel="noopener">Windows Release</a>
+        <a href="https://github.com/belalw67-prog/realms-of-valor" target="_blank" rel="noopener">GitHub Repo</a>
       </div>
+    </div>
+  </footer>
 
-      <div class="room-controls">
-        <button id="install-pwa-top-btn" class="install-btn hidden" type="button">📲 Install App</button>
-        <div class="room-pill" title="Share this code or invite link with friends anywhere">
-          <span id="mode-indicator" class="pill-label">🌐 ROOM</span>
-          <strong id="room-code-display">-----</strong>
-          <button id="copy-invite-btn" class="tiny-btn" type="button">Share Invite</button>
-        </div>
-        <button id="long-rest-btn" class="secondary-btn" type="button" title="Restore all party HP and ability charges">🏕️ Long Rest</button>
-      </div>
-    </header>
-
-    <!-- MOBILE BOTTOM/TOP VIEW SWITCHER -->
-    <nav class="mobile-nav">
-      <button type="button" class="mob-tab active" data-pane="map">🗺️ Battlemap</button>
-      <button type="button" class="mob-tab" data-pane="sheet">⚔️ Hero &amp; DM</button>
-      <button type="button" class="mob-tab" data-pane="log">🎲 Dice &amp; Log</button>
-    </nav>
-
-    <!-- 3-COLUMN WORKSPACE -->
-    <main class="workspace">
-      <!-- LEFT PANEL: CHARACTER SHEET OR DM TOOLKIT -->
-      <aside id="pane-sheet" class="panel left-panel">
-        <div class="panel-section">
-          <div class="section-header">
-            <h2>👥 Adventuring Party</h2>
-            <span id="online-count" class="badge">1 online</span>
-          </div>
-          <div id="party-list" class="party-list"></div>
-        </div>
-
-        <!-- HERO CHARACTER SHEET -->
-        <div id="hero-sheet-section" class="panel-section">
-          <div class="section-header">
-            <h2 id="sheet-title">⚔️ Character Sheet</h2>
-            <span id="sheet-ac" class="ac-shield">🛡️ AC 16</span>
-          </div>
-
-          <div class="hp-bar-wrap">
-            <div class="hp-bar-labels">
-              <span>Hit Points</span>
-              <strong id="sheet-hp-text">28 / 28</strong>
-            </div>
-            <div class="hp-track">
-              <div id="sheet-hp-fill" class="hp-fill" style="width: 100%"></div>
-            </div>
-            <div class="hp-adjust-btns">
-              <button type="button" class="mini-hp-btn dmg" data-hp-delta="-5">-5</button>
-              <button type="button" class="mini-hp-btn dmg" data-hp-delta="-1">-1</button>
-              <button type="button" class="mini-hp-btn heal" data-hp-delta="1">+1</button>
-              <button type="button" class="mini-hp-btn heal" data-hp-delta="5">+5</button>
-            </div>
-          </div>
-
-          <div id="stat-blocks" class="stats-grid"></div>
-
-          <div class="abilities-wrap">
-            <div class="sub-label">Actions &amp; Spells <span class="hint">(tap map target first)</span></div>
-            <div id="abilities-list" class="abilities-list"></div>
-          </div>
-
-          <div class="inventory-wrap">
-            <div class="gold-row">
-              <label for="gold-input">🪙 Gold Pieces:</label>
-              <input id="gold-input" type="number" min="0" value="15" />
-            </div>
-            <textarea id="notes-input" rows="2" placeholder="Inventory, loot &amp; quest notes..."></textarea>
-          </div>
-        </div>
-
-        <!-- WORLD & ENCOUNTER CONTROLS -->
-        <div id="world-controls-section" class="panel-section">
-          <div class="section-header">
-            <h2>🗺️ Encounter &amp; DM Tools</h2>
-          </div>
-
-          <div class="dm-control-group">
-            <label for="dm-map-select">Switch Scene / Map</label>
-            <div class="inline-row">
-              <select id="dm-map-select"></select>
-              <button id="change-map-btn" class="secondary-btn" type="button">Travel</button>
-            </div>
-          </div>
-
-          <div class="dm-control-group">
-            <label for="dm-monster-select">Summon Monster</label>
-            <div class="inline-row">
-              <select id="dm-monster-select"></select>
-              <button id="spawn-monster-btn" class="secondary-btn" type="button">+ Spawn</button>
-            </div>
-          </div>
-
-          <div class="dm-control-group">
-            <label class="checkbox-row">
-              <input id="fog-toggle" type="checkbox" />
-              <span>Fog of War (Reveal columns: <strong id="fog-cols-val">7</strong>/16)</span>
-            </label>
-            <input id="fog-slider" type="range" min="2" max="16" value="7" />
-          </div>
-        </div>
-      </aside>
-
-      <!-- CENTER PANEL: TACTICAL BATTLEMAP -->
-      <section id="pane-map" class="center-stage active-pane">
-        <div class="map-toolbar">
-          <div class="combat-btns">
-            <button id="start-combat-btn" class="action-btn gold" type="button">⚔️ Roll Initiative</button>
-            <button id="next-turn-btn" class="action-btn hidden" type="button">➡️ Next Turn</button>
-            <button id="monster-ai-btn" class="action-btn purple" type="button" title="Let AI move &amp; attack with the active/selected monster!">🤖 Auto Monster Turn</button>
-            <button id="end-combat-btn" class="secondary-btn hidden" type="button">End Combat</button>
-          </div>
-          <div id="target-indicator" class="target-pill">
-            🎯 Target: <strong>None (tap any token)</strong>
-          </div>
-        </div>
-
-        <div class="canvas-container">
-          <canvas id="battlemap" width="896" height="616"></canvas>
-        </div>
-
-        <div class="map-footer-legend">
-          <span>🖱️/👆 <strong>Drag</strong> your hero token (or <strong>WASD / Arrows</strong>) to move</span>
-          <span>🎯 <strong>Tap/Click</strong> any token to target them for attacks &amp; heals</span>
-          <span id="selected-token-actions" class="hidden">
-            <button id="delete-monster-btn" class="tiny-btn danger" type="button">🗑️ Remove Monster</button>
-          </span>
-        </div>
-      </section>
-
-      <!-- RIGHT PANEL: DICE TRAY & CHRONICLE LOG -->
-      <aside id="pane-log" class="panel right-panel">
-        <div class="panel-section dice-tray-section">
-          <div class="section-header">
-            <h2>🎲 Dice Roller</h2>
-          </div>
-          <div class="dice-buttons">
-            <button class="die-btn" data-die="1d4" type="button">d4</button>
-            <button class="die-btn" data-die="1d6" type="button">d6</button>
-            <button class="die-btn" data-die="1d8" type="button">d8</button>
-            <button class="die-btn" data-die="1d10" type="button">d10</button>
-            <button class="die-btn" data-die="1d12" type="button">d12</button>
-            <button class="die-btn d20" data-die="1d20" type="button">d20</button>
-            <button class="die-btn" data-die="1d100" type="button">d100</button>
-          </div>
-          <form id="custom-dice-form" class="inline-row">
-            <input id="custom-dice-input" type="text" placeholder="e.g. 2d6+3 or 1d20+5" />
-            <button class="secondary-btn" type="submit">Roll</button>
-          </form>
-        </div>
-
-        <div class="panel-section log-section">
-          <div class="section-header">
-            <h2>📜 Adventure Log</h2>
-          </div>
-          <div id="chronicle-log" class="chronicle-log"></div>
-
-          <form id="chat-form" class="chat-box">
-            <input id="chat-input" type="text" placeholder="Speak in character or narrate..." autocomplete="off" />
-            <button class="primary-send" type="submit">Send</button>
-          </form>
-        </div>
-      </aside>
-    </main>
-  </div>
-
-  <!-- PeerJS for global zero-server Internet multiplayer + optional local Socket.IO -->
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="./sharedGameEngine.js"></script>
-  <script src="./client.js"></script>
+  <script src="./site.js"></script>
 </body>
 </html>
