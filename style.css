@@ -978,3 +978,206 @@ input:focus, select:focus, textarea:focus {
   .touch-dpad { position: static; margin: 0 auto; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 46px); }
   .fx-toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
+
+/* ==========================================
+   INTERACTIVE BEGINNER TUTORIAL OVERLAY
+   ========================================== */
+.tut-spotlight {
+  position: relative;
+  z-index: 98 !important;
+  outline: 3px solid #ffe066 !important;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 6px rgba(242, 186, 84, 0.28), 0 0 32px rgba(255, 212, 59, 0.55) !important;
+  border-radius: 12px;
+  animation: tutPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes tutPulse {
+  0%, 100% { box-shadow: 0 0 0 5px rgba(242, 186, 84, 0.25), 0 0 24px rgba(255, 212, 59, 0.45); }
+  50% { box-shadow: 0 0 0 9px rgba(242, 186, 84, 0.4), 0 0 38px rgba(255, 212, 59, 0.72); }
+}
+
+.tut-overlay {
+  position: fixed;
+  inset: auto 0 22px 0;
+  z-index: 150;
+  display: flex;
+  justify-content: center;
+  padding: 0 1rem calc(0.25rem + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.tut-card {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 520px;
+  background: rgba(18, 13, 30, 0.96);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1.5px solid var(--gold-bright);
+  border-radius: 20px;
+  padding: 1.15rem 1.3rem 1.1rem;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 36px rgba(242, 186, 84, 0.24);
+  animation: tutRise 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes tutRise {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.tut-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.45rem;
+}
+
+.tut-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.tut-close {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.22rem 0.62rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.tut-close:hover { color: var(--text); border-color: var(--gold); }
+
+.tut-progress {
+  height: 5px;
+  background: rgba(255, 255, 255, 0.09);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 0.8rem;
+}
+
+.tut-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f2ba54, #ffe08a);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.tut-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.5rem;
+}
+
+.tut-icon { font-size: 1.75rem; line-height: 1; }
+
+.tut-head h3 {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: var(--gold-bright);
+}
+
+.tut-body {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #ebe3f7;
+  margin-bottom: 0.65rem;
+}
+
+.tut-tip {
+  font-size: 0.8rem;
+  color: var(--muted);
+  background: rgba(242, 186, 84, 0.08);
+  border: 1px solid rgba(242, 186, 84, 0.25);
+  padding: 0.45rem 0.7rem;
+  border-radius: 10px;
+  margin-bottom: 0.75rem;
+}
+
+.tut-practice {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.8rem;
+}
+
+.tut-practice-btn {
+  background: linear-gradient(135deg, #543718, #7d5220);
+  border: 1px solid var(--gold);
+  color: var(--gold-bright);
+  padding: 0.45rem 0.85rem;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.tut-practice-result { font-weight: 800; font-size: 0.92rem; color: var(--gold-bright); }
+.tut-practice-result.crit { color: #ffe066; }
+.tut-practice-result.fumble { color: #ff8787; }
+
+.tut-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.tut-btn {
+  padding: 0.52rem 1rem;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 0.86rem;
+  cursor: pointer;
+  border: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.tut-btn.primary {
+  background: linear-gradient(135deg, #ffd475, #df7922);
+  color: #180f05;
+}
+
+.tut-btn.secondary {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text);
+}
+
+.tut-dots {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.tut-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.tut-dot.active {
+  width: 18px;
+  border-radius: 999px;
+  background: var(--gold-bright);
+}
+
+@media (max-width: 767px) {
+  .tut-overlay { inset: auto 0 calc(72px + env(safe-area-inset-bottom)) 0; }
+  .tut-card { padding: 0.95rem 1rem; }
+  .tut-body { font-size: 0.84rem; }
+}
