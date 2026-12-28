@@ -791,10 +791,12 @@ function renderLog(scrollToBottom) {
 // CLASSIC CARTOGRAPHIC BATTLEMAP + VFX
 // ==========================================
 const THEMES = {
-  tavern: { floorA: '#503926', floorB: '#463120', wall: '#20150e', hazard: '#c2571f', cover: '#6d4a2d', glow: 'rgba(235,175,90,0.09)' },
-  crypt:  { floorA: '#323438', floorB: '#2a2c30', wall: '#141416', hazard: '#2c5d6b', cover: '#47474b', glow: 'rgba(130,175,195,0.07)' },
-  forest: { floorA: '#2f4528', floorB: '#283b22', wall: '#192416', hazard: '#2c6582', cover: '#214d28', glow: 'rgba(155,195,120,0.06)' },
-  lair:   { floorA: '#332420', floorB: '#291c19', wall: '#140e0c', hazard: '#c44618', cover: '#4d322b', glow: 'rgba(220,105,40,0.11)' }
+  tavern:  { floorA: '#503926', floorB: '#463120', wall: '#20150e', hazard: '#c2571f', cover: '#6d4a2d', glow: 'rgba(235,175,90,0.09)' },
+  crypt:   { floorA: '#323438', floorB: '#2a2c30', wall: '#141416', hazard: '#2c5d6b', cover: '#47474b', glow: 'rgba(130,175,195,0.07)' },
+  forest:  { floorA: '#2f4528', floorB: '#283b22', wall: '#192416', hazard: '#2c6582', cover: '#214d28', glow: 'rgba(155,195,120,0.06)' },
+  lair:    { floorA: '#332420', floorB: '#291c19', wall: '#140e0c', hazard: '#c44618', cover: '#4d322b', glow: 'rgba(220,105,40,0.11)' },
+  cairo:   { floorA: '#574734', floorB: '#4b3d2c', wall: '#241b13', hazard: '#b58d35', cover: '#756045', glow: 'rgba(230,195,115,0.10)' },
+  shibuya: { floorA: '#2d2c31', floorB: '#252429', wall: '#121114', hazard: '#7a2525', cover: '#45434c', glow: 'rgba(185,75,75,0.09)' }
 };
 
 function animationLoop() {
