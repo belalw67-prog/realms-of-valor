@@ -5,42 +5,56 @@
   if (!Engine) return;
 
   const THEMES = {
-    tavern: { floorA: '#503926', floorB: '#463120', wall: '#20150e', hazard: '#c2571f', cover: '#6d4a2d' },
-    crypt:  { floorA: '#323438', floorB: '#2a2c30', wall: '#141416', hazard: '#2c5d6b', cover: '#47474b' },
-    forest: { floorA: '#2f4528', floorB: '#283b22', wall: '#192416', hazard: '#2c6582', cover: '#214d28' },
-    lair:   { floorA: '#332420', floorB: '#291c19', wall: '#140e0c', hazard: '#c44618', cover: '#4d322b' }
+    tavern:  { floorA: '#503926', floorB: '#463120', wall: '#20150e', hazard: '#c2571f', cover: '#6d4a2d' },
+    crypt:   { floorA: '#323438', floorB: '#2a2c30', wall: '#141416', hazard: '#2c5d6b', cover: '#47474b' },
+    forest:  { floorA: '#2f4528', floorB: '#283b22', wall: '#192416', hazard: '#2c6582', cover: '#214d28' },
+    lair:    { floorA: '#332420', floorB: '#291c19', wall: '#140e0c', hazard: '#c44618', cover: '#4d322b' },
+    cairo:   { floorA: '#574734', floorB: '#4b3d2c', wall: '#241b13', hazard: '#b58d35', cover: '#756045' },
+    shibuya: { floorA: '#2d2c31', floorB: '#252429', wall: '#121114', hazard: '#7a2525', cover: '#45434c' }
   };
 
   const CLASS_ROLES = {
-    fighter: 'Martial Frontline & Heavy Armor',
-    wizard:  'Arcane Scholar & Evocation Spells',
-    rogue:   'Skirmisher, Finesse & Precision',
-    cleric:  'Divine Healer & Radiant Champion',
-    ranger:  'Wilderness Hunter & Marksman',
-    bard:    'Enchantment, Lore & Inspiration'
+    fighter:    'Martial Frontline & Heavy Armor',
+    wizard:     'Arcane Scholar & Evocation Spells',
+    rogue:      'Skirmisher, Finesse & Precision',
+    cleric:     'Divine Healer & Radiant Champion',
+    ranger:     'Wilderness Hunter & Marksman',
+    bard:       'Enchantment, Lore & Inspiration',
+    stand_user: "JoJo's Bizarre Adventure · Stand Combat",
+    sorcerer:   'Jujutsu Kaisen · Cursed Techniques'
   };
 
   const REALM_IMAGES = {
-    tavern: './assets/tavern.jpg',
-    crypt:  './assets/crypt.jpg',
-    forest: './assets/forest.jpg',
-    lair:   './assets/lair.jpg'
+    tavern:  './assets/tavern.jpg',
+    crypt:   './assets/crypt.jpg',
+    forest:  './assets/forest.jpg',
+    lair:    './assets/lair.jpg',
+    cairo:   './assets/cairo.jpg',
+    shibuya: './assets/shibuya.jpg'
   };
 
   const REALM_TAGS = {
-    tavern: 'Plate I · Hearthside Inn',
-    crypt:  'Plate II · Sunken Ruins',
-    forest: 'Plate III · Night Trail',
-    lair:   'Plate IV · Dragon Hoard'
+    tavern:  'Plate I · Hearthside Inn',
+    crypt:   'Plate II · Sunken Ruins',
+    forest:  'Plate III · Night Trail',
+    lair:    'Plate IV · Dragon Hoard',
+    cairo:   "Plate V · JoJo's Bizarre Adventure",
+    shibuya: 'Plate VI · Jujutsu Kaisen'
   };
 
   const MONSTER_META = {
-    goblin:   { cr: 'CR 1/4', type: 'Small humanoid (goblinoid), chaotic evil' },
-    skeleton: { cr: 'CR 1/4', type: 'Medium undead, lawful evil' },
-    orc:      { cr: 'CR 1/2', type: 'Medium humanoid (orc), chaotic evil' },
-    cultist:  { cr: 'CR 1',   type: 'Medium humanoid, dark devotion' },
-    mimic:    { cr: 'CR 2',   type: 'Medium monstrosity (shapechanger)' },
-    dragon:   { cr: 'CR 10 · Boss', type: 'Large dragon, chaotic evil', boss: true }
+    goblin:         { cr: 'CR 1/4', type: 'Small humanoid (goblinoid), chaotic evil' },
+    skeleton:       { cr: 'CR 1/4', type: 'Medium undead, lawful evil' },
+    orc:            { cr: 'CR 1/2', type: 'Medium humanoid (orc), chaotic evil' },
+    cultist:        { cr: 'CR 1',   type: 'Medium humanoid, dark devotion' },
+    mimic:          { cr: 'CR 2',   type: 'Medium monstrosity (shapechanger)' },
+    dragon:         { cr: 'CR 10 · Boss', type: 'Large dragon, chaotic evil', boss: true },
+    stand_assassin: { cr: 'CR 2',   type: "JoJo's Bizarre Adventure · Enemy Stand User" },
+    vampire:        { cr: 'CR 3',   type: "JoJo's Bizarre Adventure · Undead Stalker" },
+    dio:            { cr: 'CR 12 · Boss', type: "JoJo's Bizarre Adventure · Time-Stop Vampire", boss: true },
+    cursed_spirit:  { cr: 'CR 2',   type: 'Jujutsu Kaisen · Grade 2 Curse' },
+    disaster_curse: { cr: 'CR 4',   type: 'Jujutsu Kaisen · Special Grade Curse' },
+    sukuna:         { cr: 'CR 14 · Boss', type: 'Jujutsu Kaisen · King of Curses', boss: true }
   };
 
   // Scroll header state
