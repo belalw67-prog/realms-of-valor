@@ -1,4 +1,4 @@
-const CACHE_NAME = 'realms-of-valor-v7';
+const CACHE_NAME = 'realms-of-valor-v8';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -18,7 +18,9 @@ const CORE_ASSETS = [
   './assets/tavern.jpg',
   './assets/crypt.jpg',
   './assets/forest.jpg',
-  './assets/lair.jpg'
+  './assets/lair.jpg',
+  './assets/cairo.jpg',
+  './assets/shibuya.jpg'
 ];
 
 self.addEventListener('install', (event) => {
