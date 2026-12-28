@@ -14,32 +14,48 @@
   };
 
   const CLASS_ROLES = {
-    fighter:    'Martial Frontline & Heavy Armor',
-    wizard:     'Arcane Scholar & Evocation Spells',
-    rogue:      'Skirmisher, Finesse & Precision',
-    cleric:     'Divine Healer & Radiant Champion',
-    ranger:     'Wilderness Hunter & Marksman',
-    bard:       'Enchantment, Lore & Inspiration',
-    stand_user: "JoJo's Bizarre Adventure · Stand Combat",
-    sorcerer:   'Jujutsu Kaisen · Cursed Techniques'
+    fighter:        'Classic D&D · Martial Frontline',
+    wizard:         'Classic D&D · Arcane Evocation',
+    rogue:          'Classic D&D · Finesse & Stealth',
+    cleric:         'Classic D&D · Divine Healer',
+    ranger:         'Classic D&D · Marksman',
+    bard:           'Classic D&D · Lore & Support',
+    stand_user:     "JoJo's Bizarre Adventure · Star Stand",
+    hamon_monk:     "JoJo's Bizarre Adventure · Solar Ripple",
+    chariot_fencer: "JoJo's Bizarre Adventure · Silver Rapier",
+    emerald_sniper: "JoJo's Bizarre Adventure · Crystal Volley",
+    med_support:    "JoJo's Bizarre Adventure · Restoration",
+    sorcerer:       'Jujutsu Kaisen · Black Flash & Domain',
+    limitless:      'Jujutsu Kaisen · Infinity & Purple',
+    shikigami:      'Jujutsu Kaisen · Ten Shadows',
+    cursed_blade:   'Jujutsu Kaisen · Cursed Weapon',
+    rct_healer:     'Jujutsu Kaisen · Positive Energy'
   };
 
   const REALM_IMAGES = {
-    tavern:  './assets/tavern.jpg',
-    crypt:   './assets/crypt.jpg',
-    forest:  './assets/forest.jpg',
-    lair:    './assets/lair.jpg',
-    cairo:   './assets/cairo.jpg',
-    shibuya: './assets/shibuya.jpg'
+    tavern:      './assets/tavern.jpg',
+    crypt:       './assets/crypt.jpg',
+    forest:      './assets/forest.jpg',
+    lair:        './assets/lair.jpg',
+    cairo_alley: './assets/cairo.jpg',
+    cairo:       './assets/cairo.jpg',
+    dio_throne:  './assets/cairo.jpg',
+    jjk_school:  './assets/shibuya.jpg',
+    shibuya:     './assets/shibuya.jpg',
+    shrine:      './assets/shibuya.jpg'
   };
 
   const REALM_TAGS = {
-    tavern:  'Plate I · Hearthside Inn',
-    crypt:   'Plate II · Sunken Ruins',
-    forest:  'Plate III · Night Trail',
-    lair:    'Plate IV · Dragon Hoard',
-    cairo:   "Plate V · JoJo's Bizarre Adventure",
-    shibuya: 'Plate VI · Jujutsu Kaisen'
+    tavern:      'Classic D&D · Act I',
+    forest:      'Classic D&D · Act II',
+    crypt:       'Classic D&D · Act III',
+    lair:        'Classic D&D · Finale',
+    cairo_alley: "JoJo's · Act I",
+    cairo:       "JoJo's · Act II",
+    dio_throne:  "JoJo's · Finale",
+    jjk_school:  'Jujutsu Kaisen · Ch. I',
+    shibuya:     'Jujutsu Kaisen · Ch. II',
+    shrine:      'Jujutsu Kaisen · Finale'
   };
 
   const MONSTER_META = {
@@ -259,6 +275,30 @@
       requestAnimationFrame(tick);
     }
     tick();
+  }
+
+  // Worlds Showcase
+  const worldsEl = document.getElementById('worlds-showcase');
+  if (worldsEl && Engine.WORLDS) {
+    worldsEl.innerHTML = '';
+    Object.values(Engine.WORLDS).forEach((w) => {
+      const card = document.createElement('article');
+      card.className = 'world-showcase-card';
+      const actsHtml = w.acts.map((a) => `<li>&rsaquo; ${a.title}</li>`).join('');
+      card.innerHTML = `
+        <div class="world-cover">
+          <img src="${w.cover}" alt="${w.name}" />
+          <span class="world-cover-tag">${w.acts.length} Acts &middot; ${w.classes.length} Classes</span>
+        </div>
+        <div class="world-body">
+          <h3>${w.name}</h3>
+          <p>${w.subtitle}</p>
+          <ul class="world-acts-list">${actsHtml}</ul>
+          <a href="./play.html?world=${encodeURIComponent(w.id)}" class="btn-crimson full">Play ${w.shortName} With Friends</a>
+        </div>
+      `;
+      worldsEl.appendChild(card);
+    });
   }
 
   // Class Folio Showcase
