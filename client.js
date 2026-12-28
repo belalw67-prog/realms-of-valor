@@ -6,9 +6,10 @@ const SFX = window.RealmsSFX;
 const PEER_PREFIX = 'rov-dnd-v1-';
 const TILE_SIZE = 56;
 
-let META = { classes: Engine.CLASSES, monsters: Engine.MONSTERS, maps: Engine.MAPS };
+let META = { classes: Engine.CLASSES, monsters: Engine.MONSTERS, maps: Engine.MAPS, worlds: Engine.WORLDS };
 let roomState = null;
 let myPlayerId = null;
+let selectedWorldId = 'dnd';
 let selectedClassId = 'fighter';
 let lobbyMode = 'create';
 let activeTransport = 'cloud';
@@ -294,9 +295,21 @@ async function init() {
   const params = new URLSearchParams(window.location.search);
   const invitedRoom = params.get('room');
   const invitedMode = params.get('net');
+  const preWorld = params.get('world');
   const preClass = params.get('class');
   const preMap = params.get('map');
   const preMode = params.get('mode');
+  if (preWorld && META.worlds?.[preWorld]) {
+    selectedWorldId = preWorld;
+  } else if (preClass && META.worlds) {
+    const ownerWorld = Object.values(META.worlds).find((w) => w.classes.includes(preClass));
+    if (ownerWorld) selectedWorldId = ownerWorld.id;
+  } else if (preMap && META.worlds) {
+    const ownerWorld = Object.values(META.worlds).find((w) => w.maps.includes(preMap));
+    if (ownerWorld) selectedWorldId = ownerWorld.id;
+  }
+  renderWorldCards();
+  applyWorldToLobby(selectedWorldId);
   if (preClass && META.classes[preClass]) {
     selectedClassId = preClass;
     renderClassCards();
@@ -346,13 +359,58 @@ tabCreate.addEventListener('click', () => setLobbyMode('create'));
 tabJoin.addEventListener('click', () => setLobbyMode('join'));
 roleSelect.addEventListener('change', () => classPickerGroup.classList.toggle('hidden', roleSelect.value === 'dm'));
 
+function getWorldClasses(worldId) {
+  const w = META.worlds?.[worldId];
+  if (!w) return Object.values(META.classes);
+  return w.classes.map((id) => META.classes[id]).filter(Boolean);
+}
+
+function renderWorldCards() {
+  const wrap = document.getElementById('world-cards');
+  if (!wrap || !META.worlds) return;
+  wrap.innerHTML = '';
+  Object.values(META.worlds).forEach((w) => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = `world-card ${w.id === selectedWorldId ? 'selected' : ''}`;
+    card.innerHTML = `
+      <img src="${w.cover}" alt="" aria-hidden="true" />
+      <div class="world-card-scrim"></div>
+      <div class="world-card-text">
+        <strong>${w.shortName}</strong>
+        <span>${w.acts.length} Acts &middot; ${w.classes.length} Classes</span>
+      </div>
+    `;
+    card.addEventListener('click', () => {
+      selectedWorldId = w.id;
+      if (SFX) SFX.click();
+      renderWorldCards();
+      applyWorldToLobby(w.id);
+    });
+    wrap.appendChild(card);
+  });
+}
+
+function applyWorldToLobby(worldId) {
+  const w = META.worlds?.[worldId] || META.worlds?.dnd;
+  if (!w) return;
+  if (!w.classes.includes(selectedClassId)) {
+    selectedClassId = w.classes[0] || 'fighter';
+  }
+  renderClassCards();
+  startingMapSelect.innerHTML = '';
+  w.acts.forEach((act) => {
+    startingMapSelect.add(new Option(`${act.title}`, act.mapId));
+  });
+}
+
 function renderClassCards() {
   classCardsEl.innerHTML = '';
-  Object.values(META.classes).forEach((cls) => {
+  getWorldClasses(selectedWorldId).forEach((cls) => {
     const div = document.createElement('div');
     div.className = `class-card ${cls.id === selectedClassId ? 'selected' : ''}`;
     div.innerHTML = `
-      <div class="class-card-top"><span>${cls.name}</span><span style="color:#c89b3c;font-size:0.75rem">${cls.name[0]}</span></div>
+      <div class="class-card-top"><span>${cls.name}</span><span style="color:#c89b3c;font-size:0.75rem">${cls.icon || cls.name[0]}</span></div>
       <div class="class-card-meta">HP ${cls.maxHp} &middot; AC ${cls.ac}</div>
     `;
     div.addEventListener('click', () => {
@@ -365,16 +423,19 @@ function renderClassCards() {
 }
 
 function populateSelects() {
-  startingMapSelect.innerHTML = '';
+  applyWorldToLobby(selectedWorldId);
+  populateDmSelectsForWorld(selectedWorldId);
+}
+
+function populateDmSelectsForWorld(worldId) {
+  const w = META.worlds?.[worldId];
   dmMapSelect.innerHTML = '';
-  Object.values(META.maps).forEach((m) => {
-    startingMapSelect.add(new Option(m.name, m.id));
-    dmMapSelect.add(new Option(m.name, m.id));
-  });
+  const mapsList = w ? w.maps.map((id) => META.maps[id]).filter(Boolean) : Object.values(META.maps);
+  mapsList.forEach((m) => dmMapSelect.add(new Option(m.name, m.id)));
+
   dmMonsterSelect.innerHTML = '';
-  Object.values(META.monsters).forEach((mon) => {
-    dmMonsterSelect.add(new Option(`${mon.icon} ${mon.name} (HP ${mon.maxHp})`, mon.type));
-  });
+  const monsList = w ? w.monsters.map((id) => META.monsters[id]).filter(Boolean) : Object.values(META.monsters);
+  monsList.forEach((mon) => dmMonsterSelect.add(new Option(`${mon.name} (HP ${mon.maxHp})`, mon.type)));
 }
 
 // ==========================================
@@ -571,7 +632,8 @@ function startLocalSocketSession(playerName) {
         playerName,
         role: roleSelect.value,
         classId: selectedClassId,
-        mapId: startingMapSelect.value
+        mapId: startingMapSelect.value,
+        worldId: selectedWorldId
       },
       (resp) => {
         if (!resp || !resp.ok) { reject(new Error(resp?.error || 'Could not join local room.')); return; }
@@ -598,7 +660,7 @@ function startCloudPeerSession(playerName) {
       const timeout = setTimeout(() => reject(new Error('Timed out connecting to global room broker. Try again!')), 12000);
       peerNode.on('open', () => {
         clearTimeout(timeout);
-        hostRoomObj = Engine.createRoomState(code, startingMapSelect.value || 'tavern');
+        hostRoomObj = Engine.createRoomState(code, startingMapSelect.value, selectedWorldId);
         Engine.joinPlayerToRoom(hostRoomObj, { playerId: myPlayerId, playerName, role: roleSelect.value, classId: selectedClassId });
         peerNode.on('connection', (conn) => {
           conn.on('data', (msg) => handleHostIncomingMessage(conn, msg));
@@ -667,7 +729,19 @@ function getMyHeroToken() {
 function renderAll(scrollToBottom = false) {
   if (!roomState) return;
   roomCodeDisplay.textContent = roomState.code;
-  mapSubtitle.textContent = roomState.map.name;
+  const world = roomState.world || META.worlds?.[roomState.worldId];
+  if (world) {
+    if (dmMapSelect.dataset.worldId !== world.id) {
+      dmMapSelect.dataset.worldId = world.id;
+      populateDmSelectsForWorld(world.id);
+    }
+    const act = world.acts?.[roomState.actIndex || 0];
+    mapSubtitle.textContent = act ? `${world.shortName} · ${act.title}` : `${world.shortName} · ${roomState.map.name}`;
+    const actBadge = document.getElementById('act-badge');
+    if (actBadge) actBadge.textContent = `Act ${(roomState.actIndex || 0) + 1}/${world.acts.length}`;
+  } else {
+    mapSubtitle.textContent = roomState.map.name;
+  }
   dmMapSelect.value = roomState.mapId;
   fogToggle.checked = Boolean(roomState.fogEnabled);
   fogSlider.value = roomState.revealedCols;
@@ -1188,6 +1262,8 @@ monsterAiBtn.addEventListener('click', () => {
 });
 endCombatBtn.addEventListener('click', () => sendGameAction('end_combat'));
 changeMapBtn.addEventListener('click', () => sendGameAction('change_map', { mapId: dmMapSelect.value }));
+const nextActBtn = document.getElementById('next-act-btn');
+if (nextActBtn) nextActBtn.addEventListener('click', () => sendGameAction('next_act'));
 spawnMonsterBtn.addEventListener('click', () => sendGameAction('spawn_monster', { monsterType: dmMonsterSelect.value }));
 deleteMonsterBtn.addEventListener('click', () => {
   if (selectedTargetId) { sendGameAction('remove_token', { tokenId: selectedTargetId }); selectedTargetId = null; }
