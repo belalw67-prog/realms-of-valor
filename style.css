@@ -440,20 +440,20 @@ input:focus, select:focus, textarea:focus {
 /* FX TOAST (DICE / CRIT CALLOUT) */
 .fx-toast {
   position: fixed;
-  top: 72px;
+  bottom: 84px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 95;
-  background: rgba(16, 12, 28, 0.94);
+  background: rgba(16, 12, 28, 0.95);
   backdrop-filter: blur(12px);
   border: 1.5px solid var(--gold-bright);
   color: var(--gold-bright);
-  padding: 0.55rem 1.25rem;
+  padding: 0.58rem 1.35rem;
   border-radius: 999px;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 0.98rem;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7), 0 0 28px rgba(242, 186, 84, 0.28);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78), 0 0 28px rgba(242, 186, 84, 0.32);
   pointer-events: none;
   white-space: nowrap;
   max-width: 92vw;
@@ -967,11 +967,14 @@ input:focus, select:focus, textarea:focus {
   }
 
   .mobile-bottom-nav { display: grid; }
-  .map-footer-legend { font-size: 0.68rem; justify-content: center; text-align: center; }
-  #battlemap { max-height: calc(100dvh - 240px); }
+  .center-stage { justify-content: flex-start; gap: 0.65rem; padding-top: 0.6rem; }
+  .canvas-stage { flex: 0 0 auto; flex-direction: column; gap: 0.75rem; justify-content: flex-start; }
+  .map-footer-legend { font-size: 0.68rem; justify-content: center; text-align: center; margin-top: auto; }
+  #battlemap { max-height: calc(100dvh - 280px); }
 
   .form-row { grid-template-columns: 1fr; }
   .class-grid { grid-template-columns: repeat(2, 1fr); }
   .lobby-card { padding: 1.15rem 1rem 1.35rem; }
-  .touch-dpad { bottom: 6px; left: 6px; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 40px); }
+  .touch-dpad { position: static; margin: 0 auto; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 46px); }
+  .fx-toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
