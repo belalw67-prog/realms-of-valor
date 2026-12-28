@@ -73,6 +73,28 @@
         { id: 'healing_word', name: 'Healing Word', type: 'heal_target', dice: '1d8', bonus: 4, range: 8, uses: 3, desc: 'Inspiring melody restores 1d8+4 HP at range' },
         { id: 'thunderwave', name: 'Thunderchord', type: 'attack', stat: 'CHA', dice: '2d8', bonus: 2, range: 3, uses: 2, desc: 'Booming sonic wave (+6 to hit, 2d8+2 thunder)' }
       ]
+    },
+    stand_user: {
+      id: 'stand_user', name: 'Stand User', icon: '★', color: '#8f6b20',
+      maxHp: 26, ac: 15, speed: 7,
+      stats: { STR: 3, DEX: 3, CON: 2, INT: 1, WIS: 2, CHA: 3 },
+      abilities: [
+        { id: 'ora_barrage', name: 'ORA Barrage', type: 'attack', stat: 'STR', dice: '2d6', bonus: 3, range: 2, desc: 'Rapid flurry of Stand fists (+5 to hit, 2d6+3 force)' },
+        { id: 'star_finger', name: 'Star Finger', type: 'attack', stat: 'DEX', dice: '1d10', bonus: 3, range: 6, desc: 'Piercing mid-range strike (+5 to hit, 1d10+3 piercing)' },
+        { id: 'stand_guard', name: 'Stand Guard', type: 'buff', uses: 2, desc: 'Your Stand intercepts incoming blows (+3 AC this round)' },
+        { id: 'time_stop', name: 'Time Stop: The World', type: 'save_damage', dice: '4d8', bonus: 3, range: 8, uses: 1, desc: 'Freeze time and unleash a 3x3 barrage (4d8+3 damage)' }
+      ]
+    },
+    sorcerer: {
+      id: 'sorcerer', name: 'Jujutsu Sorcerer', icon: '咒', color: '#6e2323',
+      maxHp: 25, ac: 15, speed: 6,
+      stats: { STR: 2, DEX: 3, CON: 2, INT: 3, WIS: 2, CHA: 2 },
+      abilities: [
+        { id: 'divergent_fist', name: 'Divergent Fist', type: 'attack', stat: 'STR', dice: '1d8+1d4', bonus: 2, range: 2, desc: 'Delayed cursed-energy impact (+4 to hit, 1d8+1d4+2)' },
+        { id: 'black_flash', name: 'Black Flash', type: 'attack', stat: 'INT', dice: '3d6', bonus: 3, range: 4, uses: 2, desc: 'Distorted spatial strike (+5 to hit, 3d6+3 cursed)' },
+        { id: 'reverse_cursed', name: 'Reverse Cursed Tech', type: 'heal_target', dice: '2d8', bonus: 3, range: 2, uses: 2, desc: 'Channel positive energy to heal 2d8+3 HP' },
+        { id: 'domain_expansion', name: 'Domain Expansion', type: 'save_damage', dice: '5d6', bonus: 4, range: 10, uses: 1, desc: 'Trap nearby foes in guaranteed-hit AoE (5d6+4 cursed)' }
+      ]
     }
   };
 
@@ -82,7 +104,13 @@
     orc: { type: 'orc', name: 'Orc Berserker', icon: '👹', color: '#c92a2a', maxHp: 20, ac: 13, initBonus: 1, attackName: 'Greataxe', toHit: 5, damageDice: '1d12', damageBonus: 3 },
     cultist: { type: 'cultist', name: 'Shadow Cultist', icon: '🧛', color: '#5f3dc4', maxHp: 16, ac: 12, initBonus: 1, attackName: 'Necrotic Bolt', toHit: 5, damageDice: '2d6', damageBonus: 1 },
     mimic: { type: 'mimic', name: 'Treasure Mimic', icon: '📦', color: '#b0792c', maxHp: 28, ac: 14, initBonus: 1, attackName: 'Adhesive Bite', toHit: 5, damageDice: '2d8', damageBonus: 2 },
-    dragon: { type: 'dragon', name: 'Young Red Dragon', icon: '🐉', color: '#e03131', maxHp: 65, ac: 17, initBonus: 2, attackName: 'Flame Breath & Claws', toHit: 7, damageDice: '2d10', damageBonus: 4 }
+    dragon: { type: 'dragon', name: 'Young Red Dragon', icon: '🐉', color: '#e03131', maxHp: 65, ac: 17, initBonus: 2, attackName: 'Flame Breath & Claws', toHit: 7, damageDice: '2d10', damageBonus: 4 },
+    stand_assassin: { type: 'stand_assassin', name: 'Stand Assassin', icon: '🗡', color: '#6b5324', maxHp: 18, ac: 14, initBonus: 3, attackName: 'Emerald Barrage', toHit: 5, damageDice: '2d6', damageBonus: 2 },
+    vampire: { type: 'vampire', name: 'Pillar Vampire', icon: '🦇', color: '#5c242c', maxHp: 24, ac: 13, initBonus: 2, attackName: 'Vapor Freeze Strike', toHit: 5, damageDice: '1d10', damageBonus: 3 },
+    dio: { type: 'dio', name: 'DIO & The World', icon: '♛', color: '#9c731c', maxHp: 72, ac: 17, initBonus: 4, attackName: 'Time-Stop MUDA Barrage', toHit: 8, damageDice: '2d10', damageBonus: 5 },
+    cursed_spirit: { type: 'cursed_spirit', name: 'Cursed Spirit', icon: '怨', color: '#3b2e4a', maxHp: 16, ac: 13, initBonus: 2, attackName: 'Cursed Claw', toHit: 4, damageDice: '1d8', damageBonus: 2 },
+    disaster_curse: { type: 'disaster_curse', name: 'Disaster Curse', icon: '火', color: '#7a2f1c', maxHp: 26, ac: 14, initBonus: 2, attackName: 'Coffin of Ember', toHit: 6, damageDice: '2d8', damageBonus: 2 },
+    sukuna: { type: 'sukuna', name: 'Ryomen Sukuna', icon: '宿', color: '#7d1818', maxHp: 78, ac: 18, initBonus: 4, attackName: 'Dismantle & Cleave', toHit: 8, damageDice: '2d12', damageBonus: 5 }
   };
 
   const MAPS = {
@@ -161,6 +189,44 @@
         [1,1,2,2,1,1,1,1,1,1,1,2,2,1,1,1]
       ],
       defaultSpawns: [{ type: 'cultist', x: 10, y: 2 }, { type: 'dragon', x: 13, y: 5 }, { type: 'mimic', x: 13, y: 8 }]
+    },
+    cairo: {
+      id: 'cairo', name: "Cairo Rooftop: DIO's Manor", theme: 'cairo',
+      description: "Moonlight falls over sandstone domes and clocktower arches where DIO awaits atop the roofs.",
+      cols: 16, rows: 11,
+      tiles: [
+        [1,1,1,1,0,0,1,1,1,1,0,0,1,1,1,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,4,1],
+        [1,0,3,0,0,0,0,3,3,0,0,0,0,3,0,1],
+        [1,0,0,0,0,2,0,0,0,0,2,0,0,0,0,1],
+        [0,0,0,3,0,0,0,0,0,0,0,0,3,0,0,0],
+        [0,0,0,0,0,0,0,4,4,0,0,0,0,0,0,1],
+        [0,0,0,3,0,0,0,0,0,0,0,0,3,0,0,0],
+        [1,0,0,0,0,2,0,0,0,0,2,0,0,0,0,1],
+        [1,0,3,0,0,0,0,3,3,0,0,0,0,3,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,4,1],
+        [1,1,1,1,0,0,1,1,1,1,0,0,1,1,1,1]
+      ],
+      defaultSpawns: [{ type: 'stand_assassin', x: 10, y: 2 }, { type: 'vampire', x: 11, y: 8 }, { type: 'dio', x: 13, y: 5 }]
+    },
+    shibuya: {
+      id: 'shibuya', name: 'Shibuya Station: Curtain Fall', theme: 'shibuya',
+      description: 'A mystical veil seals the flooded Tokyo subway beneath shattered pillars and cursed rails.',
+      cols: 16, rows: 11,
+      tiles: [
+        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+        [1,0,0,0,0,0,2,2,2,2,0,0,0,0,4,1],
+        [1,0,3,0,0,0,0,0,0,0,0,0,3,0,0,1],
+        [1,0,0,0,3,0,0,0,0,0,3,0,0,0,0,1],
+        [0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,1],
+        [0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,1],
+        [0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,1],
+        [1,0,0,0,3,0,0,0,0,0,3,0,0,0,0,1],
+        [1,0,3,0,0,0,0,0,0,0,0,0,3,0,0,1],
+        [1,0,0,0,0,0,2,2,2,2,0,0,0,0,4,1],
+        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+      ],
+      defaultSpawns: [{ type: 'cursed_spirit', x: 10, y: 2 }, { type: 'disaster_curse', x: 11, y: 8 }, { type: 'sukuna', x: 13, y: 5 }]
     }
   };
 
@@ -381,7 +447,7 @@
 
     const tpl = token.monsterData || MONSTERS.goblin;
     const dist = distanceTiles(token, target);
-    const maxRange = tpl.type === 'skeleton' || tpl.type === 'cultist' || tpl.type === 'dragon' ? 6 : 1;
+    const maxRange = ['skeleton', 'cultist', 'dragon', 'stand_assassin', 'dio', 'disaster_curse', 'sukuna'].includes(tpl.type) ? 6 : 1;
 
     if (dist <= maxRange) {
       const atkRoll = parseAndRollDice(`1d20+${tpl.toHit}`);
@@ -474,11 +540,17 @@
             return false;
           }
           const dmgRoll = parseAndRollDice(`${ability.dice}${ability.bonus ? `+${ability.bonus}` : ''}`);
-          if (ability.id === 'fireball') {
+          if (ability.id === 'fireball' || ability.id === 'time_stop' || ability.id === 'domain_expansion') {
             const splashed = Object.values(room.tokens).filter((t) => t.hp > 0 && distanceTiles(t, target) <= 1 && t.id !== actor.id);
             const names = [];
             splashed.forEach((victim) => { victim.hp = Math.max(0, victim.hp - dmgRoll.total); names.push(`${victim.name} (${victim.hp}/${victim.maxHp})`); });
-            addLog(room, { kind: 'combat', author: actor.name, crit: true, text: `🔥 ${actor.name} hurls a FIREBALL centered on ${target.name} for ${dmgRoll.total} fire damage! Hit: ${names.join(', ')}.` });
+            const fxVerb = ability.id === 'time_stop'
+              ? 'stops time with THE WORLD'
+              : ability.id === 'domain_expansion'
+                ? 'unleashes DOMAIN EXPANSION'
+                : 'hurls a FIREBALL';
+            const dmgType = ability.id === 'time_stop' ? 'force' : ability.id === 'domain_expansion' ? 'cursed' : 'fire';
+            addLog(room, { kind: 'combat', author: actor.name, crit: true, text: `${actor.name} ${fxVerb} centered on ${target.name} for ${dmgRoll.total} ${dmgType} damage! Hit: ${names.join(', ')}.` });
           } else {
             target.hp = Math.max(0, target.hp - dmgRoll.total);
             addLog(room, { kind: 'combat', author: actor.name, text: `✨ ${actor.name} casts ${ability.name} on ${target.name}, dealing ${dmgRoll.total} unerring force damage! ${target.hp === 0 ? `💀 ${target.name} falls!` : `(${target.hp}/${target.maxHp} HP)`}` });
