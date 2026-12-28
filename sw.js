@@ -1,4 +1,4 @@
-const CACHE_NAME = 'realms-of-valor-v5';
+const CACHE_NAME = 'realms-of-valor-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
