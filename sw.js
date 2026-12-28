@@ -1,7 +1,10 @@
-const CACHE_NAME = 'realms-of-valor-v2';
+const CACHE_NAME = 'realms-of-valor-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './site.css',
+  './site.js',
+  './play.html',
   './style.css',
   './sharedGameEngine.js',
   './client.js',
