@@ -151,7 +151,7 @@ installTopBtn.addEventListener('click', triggerPwaInstall);
 
 if (sfxToggleBtn && SFX) {
   const syncSfxBtn = () => {
-    sfxToggleBtn.textContent = SFX.isMuted() ? '🔇' : '🔊';
+    sfxToggleBtn.textContent = SFX.isMuted() ? 'MUTE' : 'SFX';
   };
   syncSfxBtn();
   sfxToggleBtn.addEventListener('click', () => {
@@ -286,9 +286,9 @@ async function init() {
     const localOpt = transportSelect.querySelector('option[value="local"]');
     if (localOpt) localOpt.remove();
     transportSelect.value = 'cloud';
-    networkBadge.textContent = '🌐 Global Cloud Ready';
+    networkBadge.textContent = 'Cloud Ready';
   } else {
-    networkBadge.textContent = '🌐 Cloud + 🏠 LAN Ready';
+    networkBadge.textContent = 'Cloud + LAN';
   }
 
   const params = new URLSearchParams(window.location.search);
@@ -352,8 +352,8 @@ function renderClassCards() {
     const div = document.createElement('div');
     div.className = `class-card ${cls.id === selectedClassId ? 'selected' : ''}`;
     div.innerHTML = `
-      <div class="class-card-top"><span>${cls.icon}</span><span>${cls.name}</span></div>
-      <div class="class-card-meta">❤️ ${cls.maxHp} HP &bull; 🛡️ AC ${cls.ac}</div>
+      <div class="class-card-top"><span>${cls.name}</span><span style="color:#c89b3c;font-size:0.75rem">${cls.name[0]}</span></div>
+      <div class="class-card-meta">HP ${cls.maxHp} &middot; AC ${cls.ac}</div>
     `;
     div.addEventListener('click', () => {
       selectedClassId = cls.id;
@@ -544,7 +544,7 @@ function enterTabletopUI(roomCode) {
     url.searchParams.set('net', activeTransport);
     window.history.replaceState({}, '', url);
   }
-  modeIndicator.textContent = activeTransport === 'solo' ? '🎓' : activeTransport === 'cloud' ? '🌐' : '🏠';
+  modeIndicator.textContent = activeTransport === 'solo' ? 'Duel' : activeTransport === 'cloud' ? 'Room' : 'LAN';
   lobbyScreen.classList.add('hidden');
   appShell.classList.remove('hidden');
   lastSeenLogId = roomState?.log?.[roomState.log.length - 1]?.id || null;
@@ -699,12 +699,12 @@ function renderCharacterSheet() {
   const hero = getMyHeroToken();
   if (!hero) { heroSheetSection.classList.add('hidden'); return; }
   heroSheetSection.classList.remove('hidden');
-  sheetTitle.textContent = `${hero.icon} ${hero.name}`;
-  sheetAc.textContent = `🛡️ AC ${hero.ac + (hero.tempAc || 0)}`;
+  sheetTitle.textContent = `${hero.name}`;
+  sheetAc.textContent = `AC ${hero.ac + (hero.tempAc || 0)}`;
   sheetHpText.textContent = `${hero.hp} / ${hero.maxHp}`;
   const pct = Math.max(0, Math.min(100, (hero.hp / hero.maxHp) * 100));
   sheetHpFill.style.width = `${pct}%`;
-  sheetHpFill.style.background = pct < 30 ? 'linear-gradient(90deg, #c92a2a, #ff6b6b)' : pct < 60 ? 'linear-gradient(90deg, #e67700, #ffd43b)' : 'linear-gradient(90deg, #27ae60, #55efc4)';
+  sheetHpFill.style.background = pct < 30 ? 'linear-gradient(90deg, #5c1313, #9e2626)' : pct < 60 ? 'linear-gradient(90deg, #7a4b19, #b87c2a)' : 'linear-gradient(90deg, #6e1a1a, #b02e2e)';
 
   statBlocksEl.innerHTML = '';
   Object.entries(hero.stats || { STR: 0, DEX: 0, CON: 0, INT: 0, WIS: 0, CHA: 0 }).forEach(([stat, mod]) => {
@@ -736,13 +736,13 @@ function renderCharacterSheet() {
 
 function renderCombatHeader() {
   if (roomState.inCombat) {
-    combatStatusBadge.textContent = `⚔️ Round ${roomState.round}`;
+    combatStatusBadge.textContent = `Round ${roomState.round}`;
     combatStatusBadge.classList.add('active');
     startCombatBtn.classList.add('hidden');
     nextTurnBtn.classList.remove('hidden');
     endCombatBtn.classList.remove('hidden');
   } else {
-    combatStatusBadge.textContent = '🧭 Exploration';
+    combatStatusBadge.textContent = 'Exploration';
     combatStatusBadge.classList.remove('active');
     startCombatBtn.classList.remove('hidden');
     nextTurnBtn.classList.add('hidden');
@@ -763,10 +763,10 @@ function renderCombatHeader() {
 function renderTargetPill() {
   const target = selectedTargetId ? roomState.tokens[selectedTargetId] : null;
   if (!target) {
-    targetIndicator.innerHTML = '🎯 Target: <strong>None</strong>';
+    targetIndicator.innerHTML = 'Target: <strong>None</strong>';
     selectedTokenActions.classList.add('hidden');
   } else {
-    targetIndicator.innerHTML = `🎯 <strong>${target.icon} ${escapeHtml(target.name)}</strong> (${target.hp}/${target.maxHp} HP)`;
+    targetIndicator.innerHTML = `Target: <strong>${escapeHtml(target.name)}</strong> (${target.hp}/${target.maxHp} HP)`;
     selectedTokenActions.classList.toggle('hidden', target.kind !== 'monster');
   }
 }
@@ -788,13 +788,13 @@ function renderLog(scrollToBottom) {
 }
 
 // ==========================================
-// ILLUMINATED TEXTURED BATTLEMAP + VFX
+// CLASSIC CARTOGRAPHIC BATTLEMAP + VFX
 // ==========================================
 const THEMES = {
-  tavern: { floorA: '#553c27', floorB: '#4a3320', wall: '#231710', hazard: '#e86a24', cover: '#734f30', glow: 'rgba(255,165,65,0.12)' },
-  crypt:  { floorA: '#2f3444', floorB: '#262b38', wall: '#12151f', hazard: '#1f7a8c', cover: '#475068', glow: 'rgba(95,210,235,0.08)' },
-  forest: { floorA: '#2e4d2b', floorB: '#264123', wall: '#192a17', hazard: '#2980b9', cover: '#1d5a31', glow: 'rgba(130,230,150,0.07)' },
-  lair:   { floorA: '#322228', floorB: '#281b20', wall: '#130c0f', hazard: '#f05a14', cover: '#52323a', glow: 'rgba(255,95,30,0.14)' }
+  tavern: { floorA: '#503926', floorB: '#463120', wall: '#20150e', hazard: '#c2571f', cover: '#6d4a2d', glow: 'rgba(235,175,90,0.09)' },
+  crypt:  { floorA: '#323438', floorB: '#2a2c30', wall: '#141416', hazard: '#2c5d6b', cover: '#47474b', glow: 'rgba(130,175,195,0.07)' },
+  forest: { floorA: '#2f4528', floorB: '#283b22', wall: '#192416', hazard: '#2c6582', cover: '#214d28', glow: 'rgba(155,195,120,0.06)' },
+  lair:   { floorA: '#332420', floorB: '#291c19', wall: '#140e0c', hazard: '#c44618', cover: '#4d322b', glow: 'rgba(220,105,40,0.11)' }
 };
 
 function animationLoop() {
