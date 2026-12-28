@@ -1,6 +1,8 @@
-/* Realms of Valor — Dual-Transport Multiplayer Client (Global Cloud WebRTC + Local Socket.IO + PWA) */
+/* Realms of Valor — Dual-Transport Multiplayer Client
+   Global Cloud WebRTC + Local Socket.IO + PWA + iPad Drawer + Touch D-Pad + VFX + SFX */
 
 const Engine = window.RealmsEngine;
+const SFX = window.RealmsSFX;
 const PEER_PREFIX = 'rov-dnd-v1-';
 const TILE_SIZE = 56;
 
@@ -8,17 +10,25 @@ let META = { classes: Engine.CLASSES, monsters: Engine.MONSTERS, maps: Engine.MA
 let roomState = null;
 let myPlayerId = null;
 let selectedClassId = 'fighter';
-let lobbyMode = 'create'; // 'create' | 'join'
-let activeTransport = 'cloud'; // 'cloud' | 'local'
+let lobbyMode = 'create';
+let activeTransport = 'cloud';
 let selectedTargetId = null;
 let draggingTokenId = null;
 let dragPixelPos = null;
+let pointerDownPos = null;
+let lastSeenLogId = null;
+
+// VFX State
+let vfxParticles = [];
+let floatingTexts = [];
+let animPhase = 0;
+let toastTimer = null;
 
 // Transport state
 let localSocket = null;
 let peerNode = null;
-let hostRoomObj = null; // Authoritative room when hosting a Cloud Room
-let hostConnections = new Map(); // conn.peer -> { conn, playerId }
+let hostRoomObj = null;
+let hostConnections = new Map();
 let guestHostConn = null;
 
 // PWA install prompt
@@ -50,8 +60,16 @@ const modeIndicator = document.getElementById('mode-indicator');
 const roomCodeDisplay = document.getElementById('room-code-display');
 const copyInviteBtn = document.getElementById('copy-invite-btn');
 const longRestBtn = document.getElementById('long-rest-btn');
+const dmLongRestMobileBtn = document.getElementById('dm-long-rest-mobile-btn');
+const sfxToggleBtn = document.getElementById('sfx-toggle-btn');
 const onlineCountEl = document.getElementById('online-count');
 const partyListEl = document.getElementById('party-list');
+const fxToast = document.getElementById('fx-toast');
+
+const paneSheet = document.getElementById('pane-sheet');
+const paneMap = document.getElementById('pane-map');
+const paneLog = document.getElementById('pane-log');
+const workspaceEl = document.querySelector('.workspace');
 
 const heroSheetSection = document.getElementById('hero-sheet-section');
 const sheetTitle = document.getElementById('sheet-title');
@@ -77,10 +95,13 @@ const startCombatBtn = document.getElementById('start-combat-btn');
 const nextTurnBtn = document.getElementById('next-turn-btn');
 const monsterAiBtn = document.getElementById('monster-ai-btn');
 const endCombatBtn = document.getElementById('end-combat-btn');
+const dpadToggleBtn = document.getElementById('dpad-toggle-btn');
+const touchDpad = document.getElementById('touch-dpad');
 const targetIndicator = document.getElementById('target-indicator');
 const selectedTokenActions = document.getElementById('selected-token-actions');
 const deleteMonsterBtn = document.getElementById('delete-monster-btn');
 
+const canvasContainer = document.getElementById('canvas-container');
 const canvas = document.getElementById('battlemap');
 const ctx = canvas.getContext('2d');
 
@@ -90,8 +111,17 @@ const chatInput = document.getElementById('chat-input');
 const customDiceForm = document.getElementById('custom-dice-form');
 const customDiceInput = document.getElementById('custom-dice-input');
 
+// iPad Slide-over Drawer
+const tabletDrawerBtn = document.getElementById('tablet-drawer-btn');
+const tabletDrawer = document.getElementById('tablet-drawer');
+const tabletDrawerBackdrop = document.getElementById('tablet-drawer-backdrop');
+const tabletDrawerClose = document.getElementById('tablet-drawer-close');
+const tabletDrawerBody = document.getElementById('tablet-drawer-body');
+let activeDrawerTab = 'sheet';
+let drawerOpen = false;
+
 // ==========================================
-// PWA SERVICE WORKER & INSTALL BUTTON
+// PWA SERVICE WORKER & SFX TOGGLE
 // ==========================================
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -118,15 +148,112 @@ async function triggerPwaInstall() {
 installLobbyBtn.addEventListener('click', triggerPwaInstall);
 installTopBtn.addEventListener('click', triggerPwaInstall);
 
-// Mobile bottom/top tabs
+if (sfxToggleBtn && SFX) {
+  const syncSfxBtn = () => {
+    sfxToggleBtn.textContent = SFX.isMuted() ? '🔇' : '🔊';
+  };
+  syncSfxBtn();
+  sfxToggleBtn.addEventListener('click', () => {
+    SFX.toggleMute();
+    syncSfxBtn();
+  });
+}
+
+// ==========================================
+// RESPONSIVE NAVIGATION (MOBILE TABS + IPAD DRAWER)
+// ==========================================
+function isTabletMode() {
+  return window.innerWidth >= 768 && window.innerWidth <= 1150;
+}
+
+function syncPanelPlacement() {
+  if (isTabletMode() && drawerOpen) {
+    paneSheet.style.display = activeDrawerTab === 'sheet' ? 'flex' : 'none';
+    paneLog.style.display = activeDrawerTab === 'log' ? 'flex' : 'none';
+    if (paneSheet.parentElement !== tabletDrawerBody) tabletDrawerBody.appendChild(paneSheet);
+    if (paneLog.parentElement !== tabletDrawerBody) tabletDrawerBody.appendChild(paneLog);
+    paneSheet.style.border = 'none';
+    paneSheet.style.padding = '0';
+    paneSheet.style.overflow = 'visible';
+    paneLog.style.border = 'none';
+    paneLog.style.padding = '0';
+    paneLog.style.overflow = 'visible';
+  } else {
+    if (paneSheet.parentElement !== workspaceEl) workspaceEl.insertBefore(paneSheet, paneMap);
+    if (paneLog.parentElement !== workspaceEl) workspaceEl.appendChild(paneLog);
+    paneSheet.removeAttribute('style');
+    paneLog.removeAttribute('style');
+  }
+}
+
+function openTabletDrawer(tab = 'sheet') {
+  activeDrawerTab = tab;
+  drawerOpen = true;
+  document.querySelectorAll('.drawer-tab').forEach((b) => {
+    b.classList.toggle('active', b.dataset.drawerTab === activeDrawerTab);
+  });
+  tabletDrawer.classList.remove('hidden');
+  tabletDrawerBackdrop.classList.remove('hidden');
+  syncPanelPlacement();
+}
+
+function closeTabletDrawer() {
+  drawerOpen = false;
+  tabletDrawer.classList.add('hidden');
+  tabletDrawerBackdrop.classList.add('hidden');
+  syncPanelPlacement();
+}
+
+if (tabletDrawerBtn) tabletDrawerBtn.addEventListener('click', () => openTabletDrawer(activeDrawerTab));
+if (tabletDrawerClose) tabletDrawerClose.addEventListener('click', closeTabletDrawer);
+if (tabletDrawerBackdrop) tabletDrawerBackdrop.addEventListener('click', closeTabletDrawer);
+document.querySelectorAll('.drawer-tab').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    activeDrawerTab = btn.dataset.drawerTab;
+    document.querySelectorAll('.drawer-tab').forEach((b) => b.classList.toggle('active', b === btn));
+    syncPanelPlacement();
+  });
+});
+
+window.addEventListener('resize', () => {
+  if (!isTabletMode() && drawerOpen) closeTabletDrawer();
+  else syncPanelPlacement();
+});
+
+// Mobile bottom thumb navigation
 document.querySelectorAll('.mob-tab').forEach((tab) => {
   tab.addEventListener('click', () => {
     document.querySelectorAll('.mob-tab').forEach((t) => t.classList.remove('active'));
     tab.classList.add('active');
     const targetPane = tab.dataset.pane;
-    document.getElementById('pane-map').classList.toggle('active-pane', targetPane === 'map');
-    document.getElementById('pane-sheet').classList.toggle('active-pane', targetPane === 'sheet');
-    document.getElementById('pane-log').classList.toggle('active-pane', targetPane === 'log');
+    paneMap.classList.toggle('active-pane', targetPane === 'map');
+    paneSheet.classList.toggle('active-pane', targetPane === 'sheet');
+    paneLog.classList.toggle('active-pane', targetPane === 'log');
+    if (SFX) SFX.click();
+  });
+});
+
+// On-screen Touch D-Pad (auto-show on touch devices)
+const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+if (isTouchDevice && window.innerWidth <= 1150) {
+  touchDpad.classList.remove('hidden');
+}
+
+dpadToggleBtn.addEventListener('click', () => {
+  touchDpad.classList.toggle('hidden');
+  if (SFX) SFX.click();
+});
+
+touchDpad.querySelectorAll('.dpad-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (!roomState) return;
+    const me = getMyPlayer();
+    const tok = me?.tokenId ? roomState.tokens[me.tokenId] : (selectedTargetId ? roomState.tokens[selectedTargetId] : null);
+    if (!tok || !canMoveToken(tok)) return;
+    const dx = parseInt(btn.dataset.dx, 10);
+    const dy = parseInt(btn.dataset.dy, 10);
+    if (SFX) SFX.step();
+    sendGameAction('move_token', { tokenId: tok.id, x: tok.x + dx, y: tok.y + dy });
   });
 });
 
@@ -140,7 +267,6 @@ async function init() {
   const savedName = localStorage.getItem('rov_player_name');
   if (savedName) playerNameInput.value = savedName;
 
-  // Check if local Node Socket.IO server is present
   let hasLocalServer = false;
   try {
     const ctrl = new AbortController();
@@ -156,13 +282,12 @@ async function init() {
   }
 
   if (!hasLocalServer) {
-    // Running on GitHub Pages / static cloud PWA — remove LAN option and use Cloud WebRTC automatically
     const localOpt = transportSelect.querySelector('option[value="local"]');
     if (localOpt) localOpt.remove();
     transportSelect.value = 'cloud';
-    networkBadge.textContent = '🌐 Global Cloud App Ready';
+    networkBadge.textContent = '🌐 Global Cloud Ready';
   } else {
-    networkBadge.textContent = '🌐 Cloud + 🏠 Local Server Ready';
+    networkBadge.textContent = '🌐 Cloud + 🏠 LAN Ready';
   }
 
   const params = new URLSearchParams(window.location.search);
@@ -183,13 +308,14 @@ async function init() {
   } else if (invitedMode === 'cloud') {
     transportSelect.value = 'cloud';
   }
-  if (preMode === 'join') {
-    setLobbyMode('join');
-  }
+  if (preMode === 'join') setLobbyMode('join');
   if (invitedRoom) {
     setLobbyMode('join');
     roomCodeInput.value = invitedRoom.toUpperCase();
   }
+
+  // Start ambient animation loop (animated water/lava + particles + floating texts)
+  requestAnimationFrame(animationLoop);
 }
 
 function loadScriptOnce(src) {
@@ -212,10 +338,7 @@ function setLobbyMode(mode) {
 
 tabCreate.addEventListener('click', () => setLobbyMode('create'));
 tabJoin.addEventListener('click', () => setLobbyMode('join'));
-
-roleSelect.addEventListener('change', () => {
-  classPickerGroup.classList.toggle('hidden', roleSelect.value === 'dm');
-});
+roleSelect.addEventListener('change', () => classPickerGroup.classList.toggle('hidden', roleSelect.value === 'dm'));
 
 function renderClassCards() {
   classCardsEl.innerHTML = '';
@@ -223,14 +346,12 @@ function renderClassCards() {
     const div = document.createElement('div');
     div.className = `class-card ${cls.id === selectedClassId ? 'selected' : ''}`;
     div.innerHTML = `
-      <div class="class-card-top">
-        <span>${cls.icon}</span>
-        <span>${cls.name}</span>
-      </div>
+      <div class="class-card-top"><span>${cls.icon}</span><span>${cls.name}</span></div>
       <div class="class-card-meta">❤️ ${cls.maxHp} HP &bull; 🛡️ AC ${cls.ac}</div>
     `;
     div.addEventListener('click', () => {
       selectedClassId = cls.id;
+      if (SFX) SFX.click();
       renderClassCards();
     });
     classCardsEl.appendChild(div);
@@ -244,7 +365,6 @@ function populateSelects() {
     startingMapSelect.add(new Option(m.name, m.id));
     dmMapSelect.add(new Option(m.name, m.id));
   });
-
   dmMonsterSelect.innerHTML = '';
   Object.values(META.monsters).forEach((mon) => {
     dmMonsterSelect.add(new Option(`${mon.icon} ${mon.name} (HP ${mon.maxHp})`, mon.type));
@@ -252,22 +372,16 @@ function populateSelects() {
 }
 
 // ==========================================
-// UNIFIED ACTION DISPATCHER (CLOUD P2P OR LOCAL SOCKET.IO)
+// UNIFIED ACTION DISPATCHER
 // ==========================================
 function sendGameAction(action, payload = {}) {
   if (activeTransport === 'local' && localSocket) {
     localSocket.emit(action, payload);
     return;
   }
-
-  // Cloud WebRTC mode
   if (hostRoomObj) {
-    // We are the Room Host
-    if (Engine.applyRoomAction(hostRoomObj, myPlayerId, action, payload)) {
-      broadcastCloudState();
-    }
+    if (Engine.applyRoomAction(hostRoomObj, myPlayerId, action, payload)) broadcastCloudState();
   } else if (guestHostConn && guestHostConn.open) {
-    // We are a Guest sending an action to the Room Host
     guestHostConn.send({ type: 'action', action, payload });
   }
 }
@@ -277,18 +391,112 @@ function broadcastCloudState() {
   const serialized = Engine.serializeRoom(hostRoomObj);
   onReceiveRoomState(serialized);
   for (const { conn } of hostConnections.values()) {
-    if (conn.open) {
-      conn.send({ type: 'room_state', state: serialized });
+    if (conn.open) conn.send({ type: 'room_state', state: serialized });
+  }
+}
+
+function showFxToast(text, kind = '') {
+  if (!fxToast) return;
+  fxToast.textContent = text;
+  fxToast.className = `fx-toast ${kind}`;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => fxToast.classList.add('hidden'), 2600);
+}
+
+function triggerShake() {
+  if (!canvasContainer) return;
+  canvasContainer.classList.remove('shake');
+  void canvasContainer.offsetWidth;
+  canvasContainer.classList.add('shake');
+}
+
+function spawnBurst(gridX, gridY, color, count = 18) {
+  const cx = gridX * TILE_SIZE + TILE_SIZE / 2;
+  const cy = gridY * TILE_SIZE + TILE_SIZE / 2;
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 1.6 + Math.random() * 4.2;
+    vfxParticles.push({
+      x: cx, y: cy,
+      vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+      r: 2.2 + Math.random() * 3.8,
+      color, life: 1
+    });
+  }
+}
+
+function spawnFloatingText(gridX, gridY, text, color = '#ffe08a') {
+  floatingTexts.push({
+    x: gridX * TILE_SIZE + TILE_SIZE / 2,
+    y: gridY * TILE_SIZE + 8,
+    text, color, life: 1
+  });
+}
+
+function processNewLogVfx(prevState, nextState) {
+  if (!nextState?.log?.length) return;
+  const latest = nextState.log[nextState.log.length - 1];
+  if (!latest || latest.id === lastSeenLogId) return;
+  const isFirstLoad = lastSeenLogId === null;
+  lastSeenLogId = latest.id;
+  if (isFirstLoad) return;
+
+  // HP diff VFX on tokens
+  if (prevState?.tokens) {
+    Object.values(nextState.tokens).forEach((nt) => {
+      const pt = prevState.tokens[nt.id];
+      if (!pt) return;
+      const diff = nt.hp - pt.hp;
+      if (diff < 0) {
+        spawnFloatingText(nt.x, nt.y, `${diff}`, latest.crit ? '#ffe066' : '#ff6b6b');
+        spawnBurst(nt.x, nt.y, latest.crit ? '#ffe066' : '#ff6b6b', latest.crit ? 28 : 16);
+        if (latest.crit || diff <= -10) triggerShake();
+      } else if (diff > 0) {
+        spawnFloatingText(nt.x, nt.y, `+${diff} HP`, '#55efc4');
+        spawnBurst(nt.x, nt.y, '#55efc4', 18);
+      }
+    });
+  }
+
+  // Audio & Toast feedback
+  if (latest.kind === 'roll') {
+    if (SFX) {
+      SFX.dice();
+      if (latest.crit) setTimeout(() => SFX.crit(), 150);
+      else if (latest.fumble) setTimeout(() => SFX.fumble(), 150);
     }
+    const badge = latest.crit ? ' 🌟 NAT 20!' : latest.fumble ? ' 💀 NAT 1!' : '';
+    showFxToast(`🎲 ${latest.author}: ${latest.total}${badge}`, latest.crit ? 'crit' : latest.fumble ? 'fumble' : '');
+  } else if (latest.kind === 'combat') {
+    if (latest.text.includes('FIREBALL')) {
+      if (SFX) SFX.spell();
+      triggerShake();
+      showFxToast('🔥 FIREBALL!', 'crit');
+    } else if (latest.crit) {
+      if (SFX) SFX.crit();
+      showFxToast('🌟 CRITICAL HIT!', 'crit');
+    } else if (latest.fumble) {
+      if (SFX) SFX.fumble();
+      showFxToast('💀 NATURAL 1 FUMBLE!', 'fumble');
+    } else if (latest.text.includes('MISS!')) {
+      if (SFX) SFX.miss();
+    } else {
+      if (SFX) SFX.hit();
+    }
+  } else if (latest.kind === 'heal') {
+    if (SFX) SFX.heal();
+    showFxToast(`💚 ${latest.author} healed!`, '');
+  } else if (latest.kind === 'system' && latest.text.includes("turn!")) {
+    if (SFX) SFX.turn();
   }
 }
 
 function onReceiveRoomState(state) {
+  const prevState = roomState;
   const prevLogLen = roomState ? roomState.log.length : 0;
   roomState = state;
-  if (selectedTargetId && !roomState.tokens[selectedTargetId]) {
-    selectedTargetId = null;
-  }
+  if (selectedTargetId && !roomState.tokens[selectedTargetId]) selectedTargetId = null;
+  processNewLogVfx(prevState, state);
   renderAll(state.log.length > prevLogLen);
 }
 
@@ -298,25 +506,19 @@ function onReceiveRoomState(state) {
 lobbyForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   lobbyError.classList.add('hidden');
-
   const playerName = playerNameInput.value.trim() || 'Adventurer';
   localStorage.setItem('rov_player_name', playerName);
-
   if (!sessionStorage.getItem('rov_tab_player_id')) {
     sessionStorage.setItem('rov_tab_player_id', `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`);
   }
   myPlayerId = sessionStorage.getItem('rov_tab_player_id');
   activeTransport = transportSelect.value;
-
   lobbySubmitBtn.disabled = true;
   lobbySubmitBtn.textContent = '✨ Opening Portal...';
-
   try {
-    if (activeTransport === 'local') {
-      await startLocalSocketSession(playerName);
-    } else {
-      await startCloudPeerSession(playerName);
-    }
+    if (activeTransport === 'local') await startLocalSocketSession(playerName);
+    else await startCloudPeerSession(playerName);
+    if (SFX) SFX.turn();
   } catch (err) {
     lobbyError.textContent = err.message || String(err);
     lobbyError.classList.remove('hidden');
@@ -331,10 +533,11 @@ function enterTabletopUI(roomCode) {
   url.searchParams.set('room', roomCode);
   url.searchParams.set('net', activeTransport);
   window.history.replaceState({}, '', url);
-
-  modeIndicator.textContent = activeTransport === 'cloud' ? '🌐 CLOUD' : '🏠 LAN';
+  modeIndicator.textContent = activeTransport === 'cloud' ? '🌐' : '🏠';
   lobbyScreen.classList.add('hidden');
   appShell.classList.remove('hidden');
+  lastSeenLogId = roomState?.log?.[roomState.log.length - 1]?.id || null;
+  syncPanelPlacement();
   renderAll(true);
 }
 
@@ -360,10 +563,7 @@ function startLocalSocketSession(playerName) {
         mapId: startingMapSelect.value
       },
       (resp) => {
-        if (!resp || !resp.ok) {
-          reject(new Error(resp?.error || 'Could not join local room.'));
-          return;
-        }
+        if (!resp || !resp.ok) { reject(new Error(resp?.error || 'Could not join local room.')); return; }
         myPlayerId = resp.playerId;
         roomState = resp.state;
         enterTabletopUI(resp.roomCode);
@@ -376,34 +576,19 @@ function startLocalSocketSession(playerName) {
 function startCloudPeerSession(playerName) {
   return new Promise((resolve, reject) => {
     if (typeof window.Peer !== 'function') {
-      reject(new Error('Cloud signaling library failed to load. Check your internet connection or use Local Wi-Fi mode.'));
+      reject(new Error('Cloud signaling library failed to load. Check your internet connection.'));
       return;
     }
-
-    if (peerNode) {
-      try { peerNode.destroy(); } catch {}
-      peerNode = null;
-    }
+    if (peerNode) { try { peerNode.destroy(); } catch {} peerNode = null; }
 
     if (lobbyMode === 'create') {
       const code = Engine.generateRoomCode();
-      const hostPeerId = `${PEER_PREFIX}${code}`;
-      peerNode = new window.Peer(hostPeerId);
-
-      const timeout = setTimeout(() => {
-        reject(new Error('Timed out connecting to global room broker. Try again!'));
-      }, 12000);
-
+      peerNode = new window.Peer(`${PEER_PREFIX}${code}`);
+      const timeout = setTimeout(() => reject(new Error('Timed out connecting to global room broker. Try again!')), 12000);
       peerNode.on('open', () => {
         clearTimeout(timeout);
         hostRoomObj = Engine.createRoomState(code, startingMapSelect.value || 'tavern');
-        Engine.joinPlayerToRoom(hostRoomObj, {
-          playerId: myPlayerId,
-          playerName,
-          role: roleSelect.value,
-          classId: selectedClassId
-        });
-
+        Engine.joinPlayerToRoom(hostRoomObj, { playerId: myPlayerId, playerName, role: roleSelect.value, classId: selectedClassId });
         peerNode.on('connection', (conn) => {
           conn.on('data', (msg) => handleHostIncomingMessage(conn, msg));
           conn.on('close', () => {
@@ -415,67 +600,29 @@ function startCloudPeerSession(playerName) {
             }
           });
         });
-
         roomState = Engine.serializeRoom(hostRoomObj);
         enterTabletopUI(code);
         resolve();
       });
-
-      peerNode.on('error', (err) => {
-        clearTimeout(timeout);
-        reject(new Error(`Cloud room error: ${err.type || err.message}`));
-      });
+      peerNode.on('error', (err) => { clearTimeout(timeout); reject(new Error(`Cloud room error: ${err.type || err.message}`)); });
     } else {
       const code = roomCodeInput.value.trim().toUpperCase();
-      if (!code) {
-        reject(new Error('Enter your friend’s 5-character Room Code first!'));
-        return;
-      }
-
+      if (!code) { reject(new Error('Enter your friend’s 5-character Room Code first!')); return; }
       peerNode = new window.Peer();
-      const timeout = setTimeout(() => {
-        reject(new Error(`Could not find active Cloud Room "${code}". Make sure the room host has the table open!`));
-      }, 12000);
-
+      const timeout = setTimeout(() => reject(new Error(`Could not find active Cloud Room "${code}". Make sure the host has the table open!`)), 12000);
       peerNode.on('open', () => {
         const conn = peerNode.connect(`${PEER_PREFIX}${code}`, { reliable: true });
         guestHostConn = conn;
-
-        conn.on('open', () => {
-          conn.send({
-            type: 'join',
-            playerId: myPlayerId,
-            playerName,
-            role: roleSelect.value,
-            classId: selectedClassId
-          });
-        });
-
+        conn.on('open', () => conn.send({ type: 'join', playerId: myPlayerId, playerName, role: roleSelect.value, classId: selectedClassId }));
         conn.on('data', (msg) => {
-          if (msg?.type === 'welcome') {
-            clearTimeout(timeout);
-            myPlayerId = msg.playerId;
-            roomState = msg.state;
-            enterTabletopUI(code);
-            resolve();
-          } else if (msg?.type === 'room_state') {
-            onReceiveRoomState(msg.state);
-          }
+          if (msg?.type === 'welcome') { clearTimeout(timeout); myPlayerId = msg.playerId; roomState = msg.state; enterTabletopUI(code); resolve(); }
+          else if (msg?.type === 'room_state') onReceiveRoomState(msg.state);
         });
-
-        conn.on('error', (err) => {
-          clearTimeout(timeout);
-          reject(new Error(err.message || 'Connection to host failed.'));
-        });
+        conn.on('error', (err) => { clearTimeout(timeout); reject(new Error(err.message || 'Connection to host failed.')); });
       });
-
       peerNode.on('error', (err) => {
         clearTimeout(timeout);
-        if (err.type === 'peer-unavailable') {
-          reject(new Error(`Room "${code}" was not found online. Check the code and ensure the host tab/app is open!`));
-        } else {
-          reject(new Error(`Network error: ${err.type || err.message}`));
-        }
+        reject(new Error(err.type === 'peer-unavailable' ? `Room "${code}" was not found online. Check the code and host tab!` : `Network error: ${err.type || err.message}`));
       });
     }
   });
@@ -484,35 +631,20 @@ function startCloudPeerSession(playerName) {
 function handleHostIncomingMessage(conn, msg) {
   if (!hostRoomObj || !msg) return;
   if (msg.type === 'join') {
-    const pid = Engine.joinPlayerToRoom(hostRoomObj, {
-      playerId: msg.playerId,
-      playerName: msg.playerName,
-      role: msg.role,
-      classId: msg.classId
-    });
+    const pid = Engine.joinPlayerToRoom(hostRoomObj, { playerId: msg.playerId, playerName: msg.playerName, role: msg.role, classId: msg.classId });
     hostConnections.set(conn.peer, { conn, playerId: pid });
-    conn.send({
-      type: 'welcome',
-      playerId: pid,
-      state: Engine.serializeRoom(hostRoomObj)
-    });
+    conn.send({ type: 'welcome', playerId: pid, state: Engine.serializeRoom(hostRoomObj) });
     broadcastCloudState();
   } else if (msg.type === 'action') {
     const info = hostConnections.get(conn.peer);
-    if (!info) return;
-    if (Engine.applyRoomAction(hostRoomObj, info.playerId, msg.action, msg.payload)) {
-      broadcastCloudState();
-    }
+    if (info && Engine.applyRoomAction(hostRoomObj, info.playerId, msg.action, msg.payload)) broadcastCloudState();
   }
 }
 
 // ==========================================
-// RENDERING
+// UI RENDERING
 // ==========================================
-function getMyPlayer() {
-  return roomState?.players?.[myPlayerId] || null;
-}
-
+function getMyPlayer() { return roomState?.players?.[myPlayerId] || null; }
 function getMyHeroToken() {
   const me = getMyPlayer();
   if (!me) return null;
@@ -526,11 +658,9 @@ function renderAll(scrollToBottom = false) {
   roomCodeDisplay.textContent = roomState.code;
   mapSubtitle.textContent = roomState.map.name;
   dmMapSelect.value = roomState.mapId;
-
   fogToggle.checked = Boolean(roomState.fogEnabled);
   fogSlider.value = roomState.revealedCols;
   fogColsVal.textContent = roomState.revealedCols;
-
   renderParty();
   renderCharacterSheet();
   renderCombatHeader();
@@ -541,62 +671,37 @@ function renderAll(scrollToBottom = false) {
 
 function renderParty() {
   const players = Object.values(roomState.players);
-  const online = players.filter((p) => p.online).length;
-  onlineCountEl.textContent = `${online} online`;
-
+  onlineCountEl.textContent = `${players.filter((p) => p.online).length} online`;
   partyListEl.innerHTML = '';
   players.forEach((p) => {
     const tok = p.tokenId ? roomState.tokens[p.tokenId] : null;
     const row = document.createElement('div');
     row.className = 'party-member';
-    const roleTag = p.role === 'dm' ? '👑 DM' : tok ? `${tok.icon} ${tok.hp}/${tok.maxHp} HP` : 'Hero';
-    row.innerHTML = `
-      <span><span class="dot ${p.online ? 'online' : 'offline'}"></span><strong>${escapeHtml(p.name)}</strong> ${p.id === myPlayerId ? '(You)' : ''}</span>
-      <span>${roleTag}</span>
-    `;
-    if (tok) {
-      row.addEventListener('click', () => {
-        selectedTargetId = tok.id;
-        renderAll();
-      });
-    }
+    const roleTag = p.role === 'dm' ? '👑 DM' : tok ? `${tok.icon} ${tok.hp}/${tok.maxHp}` : 'Hero';
+    row.innerHTML = `<span><span class="dot ${p.online ? 'online' : 'offline'}"></span><strong>${escapeHtml(p.name)}</strong> ${p.id === myPlayerId ? '(You)' : ''}</span><span>${roleTag}</span>`;
+    if (tok) row.addEventListener('click', () => { selectedTargetId = tok.id; renderAll(); });
     partyListEl.appendChild(row);
   });
 }
 
 function renderCharacterSheet() {
   const hero = getMyHeroToken();
-  if (!hero) {
-    heroSheetSection.classList.add('hidden');
-    return;
-  }
+  if (!hero) { heroSheetSection.classList.add('hidden'); return; }
   heroSheetSection.classList.remove('hidden');
-
   sheetTitle.textContent = `${hero.icon} ${hero.name}`;
-  const totalAc = hero.ac + (hero.tempAc || 0);
-  sheetAc.textContent = `🛡️ AC ${totalAc}`;
+  sheetAc.textContent = `🛡️ AC ${hero.ac + (hero.tempAc || 0)}`;
   sheetHpText.textContent = `${hero.hp} / ${hero.maxHp}`;
   const pct = Math.max(0, Math.min(100, (hero.hp / hero.maxHp) * 100));
   sheetHpFill.style.width = `${pct}%`;
-  sheetHpFill.style.background = pct < 30
-    ? 'linear-gradient(90deg, #c92a2a, #ff6b6b)'
-    : pct < 60
-      ? 'linear-gradient(90deg, #e67700, #ffd43b)'
-      : 'linear-gradient(90deg, #2fb36c, #5be397)';
+  sheetHpFill.style.background = pct < 30 ? 'linear-gradient(90deg, #c92a2a, #ff6b6b)' : pct < 60 ? 'linear-gradient(90deg, #e67700, #ffd43b)' : 'linear-gradient(90deg, #27ae60, #55efc4)';
 
   statBlocksEl.innerHTML = '';
-  const stats = hero.stats || { STR: 0, DEX: 0, CON: 0, INT: 0, WIS: 0, CHA: 0 };
-  Object.entries(stats).forEach(([stat, mod]) => {
+  Object.entries(hero.stats || { STR: 0, DEX: 0, CON: 0, INT: 0, WIS: 0, CHA: 0 }).forEach(([stat, mod]) => {
     const box = document.createElement('div');
     box.className = 'stat-box';
     box.title = `Roll ${stat} Check (1d20${mod >= 0 ? `+${mod}` : mod})`;
-    box.innerHTML = `
-      <div class="stat-name">${stat}</div>
-      <div class="stat-mod">${mod >= 0 ? `+${mod}` : mod}</div>
-    `;
-    box.addEventListener('click', () => {
-      sendGameAction('roll_dice', { formula: `1d20${mod >= 0 ? `+${mod}` : mod}`, label: `${stat} Check` });
-    });
+    box.innerHTML = `<div class="stat-name">${stat}</div><div class="stat-mod">${mod >= 0 ? `+${mod}` : mod}</div>`;
+    box.addEventListener('click', () => sendGameAction('roll_dice', { formula: `1d20${mod >= 0 ? `+${mod}` : mod}`, label: `${stat} Check` }));
     statBlocksEl.appendChild(box);
   });
 
@@ -607,19 +712,9 @@ function renderCharacterSheet() {
     btn.type = 'button';
     btn.className = 'ability-btn';
     btn.disabled = (usesLeft !== null && usesLeft <= 0) || hero.hp <= 0;
-    btn.innerHTML = `
-      <div class="ability-top">
-        <span>${ab.name}</span>
-        <span>${usesLeft !== null ? `${usesLeft}/${ab.uses} uses` : 'At-Will'}</span>
-      </div>
-      <div class="ability-desc">${ab.desc}</div>
-    `;
+    btn.innerHTML = `<div class="ability-top"><span>${ab.name}</span><span>${usesLeft !== null ? `${usesLeft}/${ab.uses}` : 'At-Will'}</span></div><div class="ability-desc">${ab.desc}</div>`;
     btn.addEventListener('click', () => {
-      sendGameAction('use_ability', {
-        actorTokenId: hero.id,
-        abilityId: ab.id,
-        targetTokenId: selectedTargetId
-      });
+      sendGameAction('use_ability', { actorTokenId: hero.id, abilityId: ab.id, targetTokenId: selectedTargetId });
     });
     abilitiesListEl.appendChild(btn);
   });
@@ -642,7 +737,6 @@ function renderCombatHeader() {
     nextTurnBtn.classList.add('hidden');
     endCombatBtn.classList.add('hidden');
   }
-
   initiativeOrderEl.innerHTML = '';
   roomState.initiative.forEach((item, idx) => {
     const tok = roomState.tokens[item.tokenId];
@@ -650,10 +744,7 @@ function renderCombatHeader() {
     const chip = document.createElement('div');
     chip.className = `init-chip ${idx === roomState.turnIndex ? 'current-turn' : ''}`;
     chip.textContent = `${item.icon} ${item.name} (${item.initiative})`;
-    chip.addEventListener('click', () => {
-      selectedTargetId = tok.id;
-      renderAll();
-    });
+    chip.addEventListener('click', () => { selectedTargetId = tok.id; renderAll(); });
     initiativeOrderEl.appendChild(chip);
   });
 }
@@ -661,10 +752,10 @@ function renderCombatHeader() {
 function renderTargetPill() {
   const target = selectedTargetId ? roomState.tokens[selectedTargetId] : null;
   if (!target) {
-    targetIndicator.innerHTML = '🎯 Target: <strong>None (tap any token)</strong>';
+    targetIndicator.innerHTML = '🎯 Target: <strong>None</strong>';
     selectedTokenActions.classList.add('hidden');
   } else {
-    targetIndicator.innerHTML = `🎯 Target: <strong>${target.icon} ${escapeHtml(target.name)}</strong> (${target.hp}/${target.maxHp} HP, AC ${target.ac + (target.tempAc || 0)})`;
+    targetIndicator.innerHTML = `🎯 <strong>${target.icon} ${escapeHtml(target.name)}</strong> (${target.hp}/${target.maxHp} HP)`;
     selectedTokenActions.classList.toggle('hidden', target.kind !== 'monster');
   }
 }
@@ -679,33 +770,34 @@ function renderLog(scrollToBottom) {
       const badge = entry.crit ? ' 🌟 NAT 20!' : entry.fumble ? ' 💀 NAT 1!' : '';
       bodyHtml = `🎲 Rolled <strong>${escapeHtml(entry.label || entry.formula)}</strong>: <span class="roll-total-pill">${entry.total}${badge}</span> <span style="opacity:0.75;font-size:0.74rem">[${escapeHtml(entry.breakdown)}]</span>`;
     }
-    div.innerHTML = `
-      <div class="log-meta">
-        <strong>${escapeHtml(entry.author || 'System')}</strong>
-        <span>${entry.time || ''}</span>
-      </div>
-      <div>${bodyHtml}</div>
-    `;
+    div.innerHTML = `<div class="log-meta"><strong>${escapeHtml(entry.author || 'System')}</strong><span>${entry.time || ''}</span></div><div>${bodyHtml}</div>`;
     chronicleLog.appendChild(div);
   });
   if (scrollToBottom) chronicleLog.scrollTop = chronicleLog.scrollHeight;
 }
 
 // ==========================================
-// BATTLEMAP CANVAS & POINTER/TOUCH EVENTS
+// ILLUMINATED TEXTURED BATTLEMAP + VFX
 // ==========================================
 const THEMES = {
-  tavern: { floorA: '#4a3525', floorB: '#422f20', wall: '#241811', hazard: '#d95b26', cover: '#6e4e32' },
-  crypt:  { floorA: '#2a2d38', floorB: '#242731', wall: '#13151c', hazard: '#245c6e', cover: '#464b5e' },
-  forest: { floorA: '#294228', floorB: '#243b23', wall: '#1b291a', hazard: '#2874a6', cover: '#1e5631' },
-  lair:   { floorA: '#2e2226', floorB: '#261b1f', wall: '#140d10', hazard: '#e8590c', cover: '#4a3036' }
+  tavern: { floorA: '#553c27', floorB: '#4a3320', wall: '#231710', hazard: '#e86a24', cover: '#734f30', glow: 'rgba(255,165,65,0.12)' },
+  crypt:  { floorA: '#2f3444', floorB: '#262b38', wall: '#12151f', hazard: '#1f7a8c', cover: '#475068', glow: 'rgba(95,210,235,0.08)' },
+  forest: { floorA: '#2e4d2b', floorB: '#264123', wall: '#192a17', hazard: '#2980b9', cover: '#1d5a31', glow: 'rgba(130,230,150,0.07)' },
+  lair:   { floorA: '#322228', floorB: '#281b20', wall: '#130c0f', hazard: '#f05a14', cover: '#52323a', glow: 'rgba(255,95,30,0.14)' }
 };
+
+function animationLoop() {
+  animPhase += 0.055;
+  if (roomState && !appShell.classList.contains('hidden')) {
+    drawBattlemap();
+  }
+  requestAnimationFrame(animationLoop);
+}
 
 function drawBattlemap() {
   if (!roomState) return;
   const map = roomState.map;
   const pal = THEMES[map.theme] || THEMES.tavern;
-
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   for (let y = 0; y < map.rows; y++) {
@@ -713,122 +805,218 @@ function drawBattlemap() {
       const px = x * TILE_SIZE;
       const py = y * TILE_SIZE;
       const tile = map.tiles[y][x];
-
       ctx.fillStyle = (x + y) % 2 === 0 ? pal.floorA : pal.floorB;
       ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+
+      // Theme floor texture
+      if (tile === 0) {
+        if (map.theme === 'tavern') {
+          ctx.fillStyle = 'rgba(0,0,0,0.12)';
+          ctx.fillRect(px, py + 18, TILE_SIZE, 1);
+          ctx.fillRect(px, py + 38, TILE_SIZE, 1);
+        } else if (map.theme === 'crypt') {
+          ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+          ctx.strokeRect(px + 5, py + 5, TILE_SIZE - 10, TILE_SIZE - 10);
+        } else if (map.theme === 'forest' && ((x * 7 + y * 13) % 5 === 0)) {
+          ctx.fillStyle = 'rgba(130, 210, 110, 0.14)';
+          ctx.fillRect(px + 12, py + 18, 4, 8);
+          ctx.fillRect(px + 34, py + 32, 3, 7);
+        }
+      }
 
       if (tile === 1) {
         ctx.fillStyle = pal.wall;
         ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
-        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-        ctx.strokeRect(px + 2, py + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+        ctx.fillStyle = 'rgba(255,255,255,0.05)';
+        ctx.fillRect(px + 2, py + 2, TILE_SIZE - 4, 6);
+        ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+        ctx.strokeRect(px + 1, py + 1, TILE_SIZE - 2, TILE_SIZE - 2);
       } else if (tile === 2) {
+        const flicker = 0.78 + Math.sin(animPhase * 1.4 + x * 1.3 + y * 0.9) * 0.18;
+        ctx.save();
+        ctx.globalAlpha = flicker;
         ctx.fillStyle = pal.hazard;
         ctx.fillRect(px + 2, py + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.beginPath();
+        ctx.arc(px + TILE_SIZE * 0.45, py + TILE_SIZE * (0.45 + Math.sin(animPhase + x) * 0.08), 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       } else if (tile === 3) {
+        // Cover prop with shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.34)';
+        ctx.beginPath();
+        ctx.roundRect(px + 10, py + 12, TILE_SIZE - 16, TILE_SIZE - 16, 10);
+        ctx.fill();
         ctx.fillStyle = pal.cover;
         ctx.beginPath();
-        ctx.roundRect(px + 8, py + 8, TILE_SIZE - 16, TILE_SIZE - 16, 8);
+        ctx.roundRect(px + 7, py + 7, TILE_SIZE - 14, TILE_SIZE - 14, map.theme === 'forest' ? 20 : 9);
         ctx.fill();
+        ctx.strokeStyle = 'rgba(255,220,160,0.18)';
+        ctx.stroke();
       } else if (tile === 4) {
-        ctx.font = '24px serif';
+        ctx.save();
+        const halo = ctx.createRadialGradient(px + TILE_SIZE / 2, py + TILE_SIZE / 2, 4, px + TILE_SIZE / 2, py + TILE_SIZE / 2, 24);
+        halo.addColorStop(0, 'rgba(255,214,102,0.38)');
+        halo.addColorStop(1, 'transparent');
+        ctx.fillStyle = halo;
+        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        ctx.font = '26px "Segoe UI Emoji", serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('🧰', px + TILE_SIZE / 2, py + TILE_SIZE / 2);
+        ctx.restore();
       }
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.065)';
       ctx.lineWidth = 1;
       ctx.strokeRect(px, py, TILE_SIZE, TILE_SIZE);
     }
   }
 
-  const activeCombatTokenId =
-    roomState.inCombat && roomState.initiative[roomState.turnIndex]
-      ? roomState.initiative[roomState.turnIndex].tokenId
-      : null;
+  // Ambient tabletop torchlight glow + soft vignette
+  const vg = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, 120, canvas.width / 2, canvas.height / 2, 560);
+  vg.addColorStop(0, pal.glow);
+  vg.addColorStop(1, 'rgba(0,0,0,0.36)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+  const activeCombatTokenId = roomState.inCombat && roomState.initiative[roomState.turnIndex] ? roomState.initiative[roomState.turnIndex].tokenId : null;
   const me = getMyPlayer();
-  Object.values(roomState.tokens).forEach((tok) => {
-    if (roomState.fogEnabled && me?.role !== 'dm' && tok.kind === 'monster' && tok.x >= roomState.revealedCols) {
-      return;
-    }
 
+  Object.values(roomState.tokens).forEach((tok) => {
+    if (roomState.fogEnabled && me?.role !== 'dm' && tok.kind === 'monster' && tok.x >= roomState.revealedCols) return;
     const isDragging = draggingTokenId === tok.id && dragPixelPos;
     const cx = isDragging ? dragPixelPos.x : tok.x * TILE_SIZE + TILE_SIZE / 2;
     const cy = isDragging ? dragPixelPos.y : tok.y * TILE_SIZE + TILE_SIZE / 2;
     const radius = TILE_SIZE * 0.39;
 
+    // Selection target ring
     if (selectedTargetId === tok.id) {
       ctx.save();
       ctx.strokeStyle = '#ff6b6b';
       ctx.lineWidth = 3;
-      ctx.setLineDash([6, 4]);
+      ctx.setLineDash([7, 5]);
+      ctx.lineDashOffset = -animPhase * 4;
       ctx.beginPath();
-      ctx.arc(cx, cy, radius + 6, 0, Math.PI * 2);
+      ctx.arc(cx, cy, radius + 7, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
 
+    // Active turn pulsing gold aura
     if (activeCombatTokenId === tok.id) {
       ctx.save();
       ctx.strokeStyle = '#ffd43b';
-      ctx.lineWidth = 3.5;
+      ctx.lineWidth = 3.5 + Math.sin(animPhase * 2) * 0.9;
+      ctx.shadowColor = '#ffd43b';
+      ctx.shadowBlur = 12;
       ctx.beginPath();
-      ctx.arc(cx, cy, radius + 3, 0, Math.PI * 2);
+      ctx.arc(cx, cy, radius + 3.5, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
 
+    // Drop shadow
     ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.48)';
+    ctx.beginPath();
+    ctx.ellipse(cx + 2, cy + 5, radius, radius * 0.85, 0, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.globalAlpha = tok.hp <= 0 ? 0.42 : 1;
+    const grad = ctx.createRadialGradient(cx - 5, cy - 6, 3, cx, cy, radius);
+    grad.addColorStop(0, '#ffffff33');
+    grad.addColorStop(1, tok.color || '#4c6ef5');
     ctx.fillStyle = tok.color || '#4c6ef5';
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
     ctx.fill();
+    ctx.fillStyle = grad;
+    ctx.fill();
 
-    ctx.lineWidth = tok.ownerId === myPlayerId ? 3 : 2;
-    ctx.strokeStyle = tok.ownerId === myPlayerId ? '#ffd43b' : '#ffffff';
+    ctx.lineWidth = tok.ownerId === myPlayerId ? 3.2 : 2.2;
+    ctx.strokeStyle = tok.ownerId === myPlayerId ? '#ffe08a' : '#f8f9fa';
     ctx.stroke();
 
-    ctx.font = '23px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+    ctx.font = '24px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(tok.hp <= 0 ? '💀' : tok.icon, cx, cy);
     ctx.restore();
 
-    const barW = TILE_SIZE - 12;
-    const barH = 5;
+    // HP Bar
+    const barW = TILE_SIZE - 10;
+    const barH = 5.5;
     const bx = cx - barW / 2;
-    const by = cy - radius - 9;
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
-    ctx.fillRect(bx, by, barW, barH);
-    const hpRatio = Math.max(0, Math.min(1, tok.hp / tok.maxHp));
+    const by = cy - radius - 10;
+    ctx.fillStyle = 'rgba(0,0,0,0.82)';
+    ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
     ctx.fillStyle = tok.kind === 'monster' ? '#fa5252' : '#40c057';
-    ctx.fillRect(bx, by, barW * hpRatio, barH);
+    ctx.fillRect(bx, by, barW * Math.max(0, Math.min(1, tok.hp / tok.maxHp)), barH);
 
-    ctx.font = 'bold 10px "Segoe UI", sans-serif';
+    // Readable Nameplate Pill
+    const label = tok.name.slice(0, 14);
+    ctx.font = 'bold 10px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+    const tw = ctx.measureText(label).width + 8;
+    ctx.fillStyle = 'rgba(8,6,14,0.78)';
+    ctx.beginPath();
+    ctx.roundRect(cx - tw / 2, cy + radius + 3, tw, 13, 4);
+    ctx.fill();
     ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     ctx.fillStyle = '#f8f9fa';
-    ctx.shadowColor = 'rgba(0,0,0,0.9)';
-    ctx.shadowBlur = 4;
-    ctx.fillText(tok.name.slice(0, 14), cx, cy + radius + 10);
-    ctx.shadowBlur = 0;
+    ctx.fillText(label, cx, cy + radius + 9.5);
   });
 
+  // Fog of War
   if (roomState.fogEnabled && roomState.revealedCols < map.cols) {
     const fogX = roomState.revealedCols * TILE_SIZE;
-    ctx.fillStyle = me?.role === 'dm' ? 'rgba(10, 8, 16, 0.45)' : 'rgba(9, 7, 14, 0.94)';
+    ctx.fillStyle = me?.role === 'dm' ? 'rgba(9, 7, 15, 0.45)' : 'rgba(6, 4, 11, 0.95)';
     ctx.fillRect(fogX, 0, canvas.width - fogX, canvas.height);
+  }
+
+  // VFX Particles
+  if (vfxParticles.length > 0) {
+    vfxParticles = vfxParticles.filter((p) => p.life > 0.03);
+    vfxParticles.forEach((p) => {
+      p.x += p.vx; p.y += p.vy; p.life -= 0.032;
+      ctx.save();
+      ctx.globalAlpha = p.life;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  // Floating Hit / Heal Text
+  if (floatingTexts.length > 0) {
+    floatingTexts = floatingTexts.filter((f) => f.life > 0.02);
+    floatingTexts.forEach((f) => {
+      f.y -= 0.75; f.life -= 0.018;
+      ctx.save();
+      ctx.globalAlpha = f.life;
+      ctx.font = '900 18px "Cinzel", Georgia, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = 'rgba(0,0,0,0.9)';
+      ctx.lineWidth = 4;
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.restore();
+    });
   }
 }
 
+// ==========================================
+// UNIFIED POINTER / TOUCH / KEYBOARD
+// ==========================================
 function getCanvasCoords(evt) {
   const rect = canvas.getBoundingClientRect();
-  const scaleX = canvas.width / rect.width;
-  const scaleY = canvas.height / rect.height;
-  const px = (evt.clientX - rect.left) * scaleX;
-  const py = (evt.clientY - rect.top) * scaleY;
+  const px = (evt.clientX - rect.left) * (canvas.width / rect.width);
+  const py = (evt.clientY - rect.top) * (canvas.height / rect.height);
   return { px, py, gx: Math.floor(px / TILE_SIZE), gy: Math.floor(py / TILE_SIZE) };
 }
 
@@ -839,27 +1027,20 @@ function canMoveToken(tok) {
   return me.role === 'dm' || tok.ownerId === myPlayerId || (!hasDm && tok.kind === 'monster');
 }
 
-// Unified Pointer Events work seamlessly across Mouse, Pen, iOS Touch, and Android Touch!
 canvas.addEventListener('pointerdown', (evt) => {
   if (!roomState) return;
   const { px, py, gx, gy } = getCanvasCoords(evt);
+  pointerDownPos = { px, py, gx, gy };
   const clicked = Object.values(roomState.tokens).find((t) => t.x === gx && t.y === gy);
-
   if (clicked) {
     selectedTargetId = clicked.id;
+    if (SFX) SFX.click();
     if (canMoveToken(clicked)) {
       draggingTokenId = clicked.id;
       dragPixelPos = { x: px, y: py };
       try { canvas.setPointerCapture(evt.pointerId); } catch {}
     }
     renderAll();
-  } else {
-    // Tapping an empty tile on mobile moves your own hero token if within 1 step or when no drag!
-    const me = getMyPlayer();
-    const myTok = me?.tokenId ? roomState.tokens[me.tokenId] : null;
-    if (evt.pointerType === 'touch' && myTok && canMoveToken(myTok)) {
-      sendGameAction('move_token', { tokenId: myTok.id, x: gx, y: gy });
-    }
   }
 });
 
@@ -867,20 +1048,33 @@ canvas.addEventListener('pointermove', (evt) => {
   if (!draggingTokenId) return;
   const { px, py } = getCanvasCoords(evt);
   dragPixelPos = { x: px, y: py };
-  drawBattlemap();
 });
 
 canvas.addEventListener('pointerup', (evt) => {
-  if (!draggingTokenId) return;
-  try { canvas.releasePointerCapture(evt.pointerId); } catch {}
-  const { gx, gy } = getCanvasCoords(evt);
-  const tok = roomState?.tokens?.[draggingTokenId];
-  if (tok && (tok.x !== gx || tok.y !== gy)) {
-    sendGameAction('move_token', { tokenId: draggingTokenId, x: gx, y: gy });
+  const { px, py, gx, gy } = getCanvasCoords(evt);
+  if (draggingTokenId) {
+    try { canvas.releasePointerCapture(evt.pointerId); } catch {}
+    const tok = roomState?.tokens?.[draggingTokenId];
+    if (tok && (tok.x !== gx || tok.y !== gy)) {
+      if (SFX) SFX.step();
+      sendGameAction('move_token', { tokenId: draggingTokenId, x: gx, y: gy });
+    }
+    draggingTokenId = null;
+    dragPixelPos = null;
+  } else if (pointerDownPos && roomState) {
+    const dist = Math.hypot(px - pointerDownPos.px, py - pointerDownPos.py);
+    // Tap empty tile -> smoothly move your hero there (great for iPad & mobile!)
+    if (dist < 14) {
+      const me = getMyPlayer();
+      const myTok = me?.tokenId ? roomState.tokens[me.tokenId] : null;
+      const occupied = Object.values(roomState.tokens).some((t) => t.x === gx && t.y === gy);
+      if (!occupied && myTok && canMoveToken(myTok) && roomState.map.tiles[gy]?.[gx] !== 1) {
+        if (SFX) SFX.step();
+        sendGameAction('move_token', { tokenId: myTok.id, x: gx, y: gy });
+      }
+    }
   }
-  draggingTokenId = null;
-  dragPixelPos = null;
-  drawBattlemap();
+  pointerDownPos = null;
 });
 
 window.addEventListener('keydown', (evt) => {
@@ -892,38 +1086,29 @@ window.addEventListener('keydown', (evt) => {
   const d = dirs[evt.code];
   if (d) {
     evt.preventDefault();
+    if (SFX) SFX.step();
     sendGameAction('move_token', { tokenId: tok.id, x: tok.x + d[0], y: tok.y + d[1] });
   }
 });
 
 // ==========================================
-// UI CONTROLS & NATIVE SHARE SHEET
+// UI BUTTONS & SHARE
 // ==========================================
 copyInviteBtn.addEventListener('click', async () => {
-  const basePath = window.location.pathname.endsWith('/')
-    ? `${window.location.pathname}play.html`
-    : window.location.pathname;
+  const basePath = window.location.pathname.endsWith('/') ? `${window.location.pathname}play.html` : window.location.pathname;
   const url = `${window.location.origin}${basePath}?room=${roomState.code}&net=${activeTransport}`;
   if (navigator.share) {
-    try {
-      await navigator.share({
-        title: 'Join my D&D Party in Realms of Valor!',
-        text: `Join my D&D table with Room Code: ${roomState.code}`,
-        url
-      });
-      return;
-    } catch {}
+    try { await navigator.share({ title: 'Join my D&D Party in Realms of Valor!', text: `Room Code: ${roomState.code}`, url }); return; } catch {}
   }
   try {
     await navigator.clipboard.writeText(url);
     copyInviteBtn.textContent = 'Copied!';
-    setTimeout(() => { copyInviteBtn.textContent = 'Share Invite'; }, 1800);
-  } catch {
-    prompt('Share this link with your friends:', url);
-  }
+    setTimeout(() => { copyInviteBtn.textContent = 'Invite'; }, 1800);
+  } catch { prompt('Share this link with your friends:', url); }
 });
 
 longRestBtn.addEventListener('click', () => sendGameAction('long_rest'));
+if (dmLongRestMobileBtn) dmLongRestMobileBtn.addEventListener('click', () => sendGameAction('long_rest'));
 
 document.querySelectorAll('.mini-hp-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -935,14 +1120,12 @@ document.querySelectorAll('.mini-hp-btn').forEach((btn) => {
 
 goldInput.addEventListener('change', () => {
   const hero = getMyHeroToken();
-  if (!hero) return;
-  sendGameAction('update_notes', { tokenId: hero.id, gold: parseInt(goldInput.value, 10) || 0 });
+  if (hero) sendGameAction('update_notes', { tokenId: hero.id, gold: parseInt(goldInput.value, 10) || 0 });
 });
 
 notesInput.addEventListener('change', () => {
   const hero = getMyHeroToken();
-  if (!hero) return;
-  sendGameAction('update_notes', { tokenId: hero.id, notes: notesInput.value });
+  if (hero) sendGameAction('update_notes', { tokenId: hero.id, notes: notesInput.value });
 });
 
 document.querySelectorAll('.die-btn').forEach((btn) => {
@@ -952,16 +1135,14 @@ document.querySelectorAll('.die-btn').forEach((btn) => {
 customDiceForm.addEventListener('submit', (e) => {
   e.preventDefault();
   const f = customDiceInput.value.trim();
-  if (!f) return;
-  sendGameAction('roll_dice', { formula: f });
+  if (f) sendGameAction('roll_dice', { formula: f });
 });
 
 chatForm.addEventListener('submit', (e) => {
   e.preventDefault();
   const text = chatInput.value.trim();
   if (!text) return;
-  const me = getMyPlayer();
-  sendGameAction('chat_message', { text, kind: me?.role === 'dm' ? 'narration' : 'chat' });
+  sendGameAction('chat_message', { text, kind: getMyPlayer()?.role === 'dm' ? 'narration' : 'chat' });
   chatInput.value = '';
 });
 
@@ -972,20 +1153,12 @@ monsterAiBtn.addEventListener('click', () => {
   sendGameAction('run_monster_ai', { tokenId: target });
 });
 endCombatBtn.addEventListener('click', () => sendGameAction('end_combat'));
-
 changeMapBtn.addEventListener('click', () => sendGameAction('change_map', { mapId: dmMapSelect.value }));
 spawnMonsterBtn.addEventListener('click', () => sendGameAction('spawn_monster', { monsterType: dmMonsterSelect.value }));
 deleteMonsterBtn.addEventListener('click', () => {
-  if (selectedTargetId) {
-    sendGameAction('remove_token', { tokenId: selectedTargetId });
-    selectedTargetId = null;
-  }
+  if (selectedTargetId) { sendGameAction('remove_token', { tokenId: selectedTargetId }); selectedTargetId = null; }
 });
-
-fogToggle.addEventListener('change', () => {
-  sendGameAction('toggle_fog', { fogEnabled: fogToggle.checked, revealedCols: parseInt(fogSlider.value, 10) });
-});
-
+fogToggle.addEventListener('change', () => sendGameAction('toggle_fog', { fogEnabled: fogToggle.checked, revealedCols: parseInt(fogSlider.value, 10) }));
 fogSlider.addEventListener('input', () => {
   fogColsVal.textContent = fogSlider.value;
   sendGameAction('toggle_fog', { fogEnabled: fogToggle.checked, revealedCols: parseInt(fogSlider.value, 10) });
