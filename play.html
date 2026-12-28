@@ -3,105 +3,104 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d0914" />
+  <meta name="theme-color" content="#16120f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Realms of Valor" />
   <title>Realms of Valor — Virtual Tabletop</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" href="./icons/favicon.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <!-- CINEMATIC LOBBY OVERLAY -->
+  <!-- CAMPAIGN BINDER LOBBY -->
   <div id="lobby-screen" class="lobby-overlay">
     <img src="./assets/hero-banner.jpg" alt="" class="lobby-bg-art" aria-hidden="true" />
     <div class="lobby-bg-scrim"></div>
 
     <div class="lobby-card">
       <div class="lobby-top-actions">
-        <a href="./index.html" class="back-home-link" title="Back to the Realms of Valor Website">← Website</a>
+        <a href="./index.html" class="back-home-link">&larr; Home</a>
         <div class="lobby-top-right">
-          <button id="lobby-tutorial-btn" class="install-btn" style="background:rgba(242,186,84,0.16);border:1px solid rgba(242,186,84,0.45);color:#ffe08a;" type="button">❓ How to Play</button>
-          <span id="network-badge" class="net-pill">🌐 Global Cloud Ready</span>
-          <button id="install-pwa-lobby-btn" class="install-btn hidden" type="button">📲 Install</button>
+          <button id="lobby-tutorial-btn" class="install-btn" type="button">Tutorial Duel</button>
+          <span id="network-badge" class="net-pill">Cloud Ready</span>
+          <button id="install-pwa-lobby-btn" class="install-btn hidden" type="button">Install</button>
         </div>
       </div>
 
       <div class="lobby-header">
         <img src="./icons/icon-192.png" alt="Realms of Valor Crest" class="lobby-crest-img" />
         <h1>Realms of Valor</h1>
-        <p class="subtitle">Forge your hero &amp; gather your party across PC, iPad &amp; mobile</p>
+        <p class="subtitle">Take your seat at the table</p>
       </div>
 
       <div class="lobby-tabs">
-        <button id="tab-create" class="tab-btn active" type="button">⚔️ Create New Table</button>
-        <button id="tab-join" class="tab-btn" type="button">🔑 Join Friend's Room</button>
+        <button id="tab-create" class="tab-btn active" type="button">Create Table</button>
+        <button id="tab-join" class="tab-btn" type="button">Join by Code</button>
       </div>
 
       <form id="lobby-form">
         <div id="join-code-group" class="form-group hidden">
-          <label for="room-code-input">5-Character Room Code</label>
-          <input id="room-code-input" type="text" maxlength="6" placeholder="e.g. K7X4P" autocomplete="off" />
+          <label for="room-code-input">Room Code</label>
+          <input id="room-code-input" type="text" maxlength="6" placeholder="K7X4P" autocomplete="off" />
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label for="player-name-input">Character / DM Name</label>
-            <input id="player-name-input" type="text" maxlength="22" placeholder="e.g. Thorin Oakenshield" required />
+            <label for="player-name-input">Character or DM Name</label>
+            <input id="player-name-input" type="text" maxlength="22" placeholder="Thorin Oakenshield" required />
           </div>
 
           <div class="form-group">
-            <label for="role-select">Your Seat</label>
+            <label for="role-select">Seat</label>
             <select id="role-select">
-              <option value="player">🛡️ Adventurer (Hero Token)</option>
-              <option value="dm">👑 Dungeon Master (World Control)</option>
+              <option value="player">Adventurer (Hero Token)</option>
+              <option value="dm">Dungeon Master</option>
             </select>
           </div>
         </div>
 
         <div id="class-picker-group" class="form-group">
-          <label>Choose Your Champion</label>
+          <label>Class</label>
           <div id="class-cards" class="class-grid"></div>
         </div>
 
         <div class="form-row">
           <div id="starting-map-group" class="form-group">
-            <label for="starting-map-select">Starting Realm</label>
+            <label for="starting-map-select">Starting Battlefield</label>
             <select id="starting-map-select"></select>
           </div>
 
           <div class="form-group">
-            <label for="transport-select">Multiplayer Mode</label>
+            <label for="transport-select">Connection</label>
             <select id="transport-select">
-              <option value="cloud">🌐 Internet Cloud Room (Play Anywhere)</option>
-              <option value="local">🏠 Local Wi-Fi Server (LAN Only)</option>
+              <option value="cloud">Online Cloud Room</option>
+              <option value="local">Local Wi-Fi Server</option>
             </select>
           </div>
         </div>
 
         <div id="lobby-error" class="error-banner hidden"></div>
 
-        <button id="lobby-submit-btn" class="primary-cta shimmer" type="submit">
-          ⚔️ Enter the Realm
+        <button id="lobby-submit-btn" class="primary-cta" type="submit">
+          Enter the Realm
         </button>
         <button id="lobby-solo-duel-btn" class="solo-duel-cta" type="button">
-          🎓 New to D&amp;D? Play Live Training Duel vs Mentor
+          New to D&amp;D? Play Solo Training Duel
         </button>
       </form>
     </div>
   </div>
 
-  <!-- MAIN TABLETOP APP SHELL -->
+  <!-- MAIN TABLETOP -->
   <div id="app-shell" class="app-shell hidden">
-    <!-- TOP HEADER BAR -->
     <header class="topbar">
       <div class="topbar-left">
-        <a href="./index.html" class="brand" title="Return to Website">
+        <a href="./index.html" class="brand" title="Return to Home">
           <img src="./icons/favicon.png" alt="Crest" class="brand-crest" />
           <div class="brand-text">
             <div class="brand-title">Realms of Valor</div>
@@ -111,44 +110,41 @@
       </div>
 
       <div class="initiative-strip">
-        <div id="combat-status-badge" class="combat-badge">🧭 Exploration</div>
+        <div id="combat-status-badge" class="combat-badge">Exploration</div>
         <div id="initiative-order" class="init-list"></div>
       </div>
 
       <div class="room-controls">
-        <button id="tutorial-open-btn" class="icon-btn" type="button" title="Interactive How-to-Play Tutorial" aria-label="Open Tutorial">❓</button>
-        <button id="sfx-toggle-btn" class="icon-btn" type="button" title="Toggle Sound FX" aria-label="Toggle Sound Effects">🔊</button>
-        <button id="install-pwa-top-btn" class="install-btn hidden" type="button">📲 Install</button>
-        <div class="room-pill" title="Share this room code or invite link with friends">
-          <span id="mode-indicator" class="pill-label">🌐</span>
+        <button id="tutorial-open-btn" class="icon-btn" type="button" title="Play Training Duel" aria-label="Open Tutorial">?</button>
+        <button id="sfx-toggle-btn" class="icon-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound">SFX</button>
+        <button id="install-pwa-top-btn" class="install-btn hidden" type="button">Install</button>
+        <div class="room-pill" title="Share this room code with your party">
+          <span id="mode-indicator" class="pill-label">Room</span>
           <strong id="room-code-display">-----</strong>
           <button id="copy-invite-btn" class="tiny-btn gold" type="button">Invite</button>
         </div>
-        <button id="long-rest-btn" class="secondary-btn hide-xs" type="button" title="Restore all party HP and ability charges">🏕️ Rest</button>
-        <button id="tablet-drawer-btn" class="drawer-toggle-btn" type="button">📋 Sheet &amp; Dice</button>
+        <button id="long-rest-btn" class="secondary-btn hide-xs" type="button" title="Restore party HP and spell charges">Long Rest</button>
+        <button id="tablet-drawer-btn" class="drawer-toggle-btn" type="button">Sheet &amp; Dice</button>
       </div>
     </header>
 
-    <!-- ANIMATED DICE / CRIT TOAST -->
     <div id="fx-toast" class="fx-toast hidden" aria-live="polite"></div>
 
-    <!-- 3-COLUMN WORKSPACE (DESKTOP) / SPLIT DRAWER (IPAD) / TABBED APP (MOBILE) -->
     <main class="workspace">
-      <!-- LEFT PANEL: PARTY, HERO SHEET & DM TOOLS -->
+      <!-- LEFT: PARTY, CHARACTER FOLIO & DM TOOLS -->
       <aside id="pane-sheet" class="panel left-panel">
         <div class="panel-section compact-party">
           <div class="section-header">
-            <h2>👥 Adventuring Party</h2>
+            <h2>Party</h2>
             <span id="online-count" class="badge">1 online</span>
           </div>
           <div id="party-list" class="party-list"></div>
         </div>
 
-        <!-- HERO CHARACTER SHEET -->
         <div id="hero-sheet-section" class="panel-section">
           <div class="section-header">
-            <h2 id="sheet-title">⚔️ Character Sheet</h2>
-            <span id="sheet-ac" class="ac-shield">🛡️ AC 16</span>
+            <h2 id="sheet-title">Character Sheet</h2>
+            <span id="sheet-ac" class="ac-shield">AC 16</span>
           </div>
 
           <div class="hp-bar-wrap">
@@ -170,27 +166,26 @@
           <div id="stat-blocks" class="stats-grid"></div>
 
           <div class="abilities-wrap">
-            <div class="sub-label">Actions &amp; Spells <span class="hint">(tap map target first)</span></div>
+            <div class="sub-label">Actions &amp; Spells <span class="hint">(select target first)</span></div>
             <div id="abilities-list" class="abilities-list"></div>
           </div>
 
           <div class="inventory-wrap">
             <div class="gold-row">
-              <label for="gold-input">💰 Gold Pieces:</label>
+              <label for="gold-input">Gold Pieces</label>
               <input id="gold-input" type="number" min="0" value="15" />
             </div>
-            <textarea id="notes-input" rows="2" placeholder="Inventory, loot &amp; quest notes..."></textarea>
+            <textarea id="notes-input" rows="2" placeholder="Equipment, loot &amp; journal notes..."></textarea>
           </div>
         </div>
 
-        <!-- WORLD & ENCOUNTER CONTROLS -->
         <div id="world-controls-section" class="panel-section">
           <div class="section-header">
-            <h2>🗺️ Encounter &amp; DM Tools</h2>
+            <h2>DM Controls</h2>
           </div>
 
           <div class="dm-control-group">
-            <label for="dm-map-select">Switch Realm / Map</label>
+            <label for="dm-map-select">Battlefield</label>
             <div class="inline-row">
               <select id="dm-map-select"></select>
               <button id="change-map-btn" class="secondary-btn" type="button">Travel</button>
@@ -198,37 +193,37 @@
           </div>
 
           <div class="dm-control-group">
-            <label for="dm-monster-select">Summon Monster</label>
+            <label for="dm-monster-select">Summon Creature</label>
             <div class="inline-row">
               <select id="dm-monster-select"></select>
-              <button id="spawn-monster-btn" class="secondary-btn" type="button">+ Spawn</button>
+              <button id="spawn-monster-btn" class="secondary-btn" type="button">Add</button>
             </div>
           </div>
 
           <div class="dm-control-group">
             <label class="checkbox-row">
               <input id="fog-toggle" type="checkbox" />
-              <span>Fog of War (Reveal: <strong id="fog-cols-val">7</strong>/16)</span>
+              <span>Fog of War (Columns: <strong id="fog-cols-val">7</strong>/16)</span>
             </label>
             <input id="fog-slider" type="range" min="2" max="16" value="7" />
           </div>
 
-          <button id="dm-long-rest-mobile-btn" class="secondary-btn full-btn show-mobile-only" type="button">🏕️ Party Long Rest</button>
+          <button id="dm-long-rest-mobile-btn" class="secondary-btn full-btn show-mobile-only" type="button">Party Long Rest</button>
         </div>
       </aside>
 
-      <!-- CENTER PANEL: ILLUMINATED TACTICAL BATTLEMAP -->
+      <!-- CENTER: TACTICAL BATTLEMAP -->
       <section id="pane-map" class="center-stage active-pane">
         <div class="map-toolbar">
           <div class="combat-btns">
-            <button id="start-combat-btn" class="action-btn gold" type="button">⚔️ Roll Initiative</button>
-            <button id="next-turn-btn" class="action-btn hidden" type="button">➡️ Next Turn</button>
-            <button id="monster-ai-btn" class="action-btn purple" type="button" title="Let AI move &amp; attack with the active/selected monster!">🤖 Auto Monster</button>
-            <button id="end-combat-btn" class="secondary-btn hidden" type="button">End</button>
-            <button id="dpad-toggle-btn" class="secondary-btn" type="button" title="Show/Hide On-Screen Touch D-Pad">🕹️ Pad</button>
+            <button id="start-combat-btn" class="action-btn gold" type="button">Roll Initiative</button>
+            <button id="next-turn-btn" class="action-btn hidden" type="button">Next Turn</button>
+            <button id="monster-ai-btn" class="action-btn purple" type="button" title="Run AI turn for active or selected creature">Auto Monster</button>
+            <button id="end-combat-btn" class="secondary-btn hidden" type="button">End Combat</button>
+            <button id="dpad-toggle-btn" class="secondary-btn" type="button" title="Toggle directional pad">D-Pad</button>
           </div>
           <div id="target-indicator" class="target-pill">
-            🎯 Target: <strong>None</strong>
+            Target: <strong>None</strong>
           </div>
         </div>
 
@@ -237,30 +232,29 @@
             <canvas id="battlemap" width="896" height="616"></canvas>
           </div>
 
-          <!-- ON-SCREEN TOUCH D-PAD FOR MOBILE & IPAD -->
-          <div id="touch-dpad" class="touch-dpad hidden" aria-label="Touch Movement Controls">
-            <button type="button" class="dpad-btn up" data-dx="0" data-dy="-1" aria-label="Move Up">▲</button>
-            <button type="button" class="dpad-btn left" data-dx="-1" data-dy="0" aria-label="Move Left">◀</button>
-            <div class="dpad-center" aria-hidden="true">⚔</div>
-            <button type="button" class="dpad-btn right" data-dx="1" data-dy="0" aria-label="Move Right">▶</button>
-            <button type="button" class="dpad-btn down" data-dx="0" data-dy="1" aria-label="Move Down">▼</button>
+          <div id="touch-dpad" class="touch-dpad hidden" aria-label="Directional Movement Controls">
+            <button type="button" class="dpad-btn up" data-dx="0" data-dy="-1" aria-label="North">&#9650;</button>
+            <button type="button" class="dpad-btn left" data-dx="-1" data-dy="0" aria-label="West">&#9664;</button>
+            <div class="dpad-center" aria-hidden="true">&#10010;</div>
+            <button type="button" class="dpad-btn right" data-dx="1" data-dy="0" aria-label="East">&#9654;</button>
+            <button type="button" class="dpad-btn down" data-dx="0" data-dy="1" aria-label="South">&#9660;</button>
           </div>
         </div>
 
         <div class="map-footer-legend">
-          <span>🖱️/👆 <strong>Drag</strong> or <strong>Tap tile</strong> to move &bull; <strong>WASD / Pad</strong> step</span>
-          <span>🎯 <strong>Tap token</strong> to target for attacks &amp; heals</span>
+          <span>Drag or tap an empty square to move &middot; Arrows / WASD / D-Pad to step</span>
+          <span>Tap a token to target</span>
           <span id="selected-token-actions" class="hidden">
-            <button id="delete-monster-btn" class="tiny-btn danger" type="button">🗑️ Remove Monster</button>
+            <button id="delete-monster-btn" class="tiny-btn danger" type="button">Remove Creature</button>
           </span>
         </div>
       </section>
 
-      <!-- RIGHT PANEL: DICE TRAY & CHRONICLE LOG -->
+      <!-- RIGHT: DICE TRAY & CHRONICLE -->
       <aside id="pane-log" class="panel right-panel">
         <div class="panel-section dice-tray-section">
           <div class="section-header">
-            <h2>🎲 Dice Roller</h2>
+            <h2>Dice Tray</h2>
           </div>
           <div class="dice-buttons">
             <button class="die-btn" data-die="1d4" type="button">d4</button>
@@ -268,18 +262,18 @@
             <button class="die-btn" data-die="1d8" type="button">d8</button>
             <button class="die-btn" data-die="1d10" type="button">d10</button>
             <button class="die-btn" data-die="1d12" type="button">d12</button>
-            <button class="die-btn d20" data-die="1d20" type="button">🎲 d20</button>
+            <button class="die-btn d20" data-die="1d20" type="button">d20</button>
             <button class="die-btn" data-die="1d100" type="button">d100</button>
           </div>
           <form id="custom-dice-form" class="inline-row">
-            <input id="custom-dice-input" type="text" placeholder="e.g. 2d6+3 or 1d20+5" />
+            <input id="custom-dice-input" type="text" placeholder="2d6+3 or 1d20+5" />
             <button class="secondary-btn" type="submit">Roll</button>
           </form>
         </div>
 
         <div class="panel-section log-section">
           <div class="section-header">
-            <h2>📜 Adventure Log</h2>
+            <h2>Chronicle</h2>
           </div>
           <div id="chronicle-log" class="chronicle-log"></div>
 
@@ -291,34 +285,33 @@
       </aside>
     </main>
 
-    <!-- IPAD SLIDE-OVER DRAWER (ACTIVE ON TABLET 768px - 1150px) -->
+    <!-- IPAD SLIDE-OVER DRAWER -->
     <div id="tablet-drawer-backdrop" class="drawer-backdrop hidden"></div>
     <div id="tablet-drawer" class="tablet-drawer hidden">
       <div class="drawer-head">
         <div class="drawer-tabs">
-          <button type="button" class="drawer-tab active" data-drawer-tab="sheet">⚔️ Hero &amp; DM</button>
-          <button type="button" class="drawer-tab" data-drawer-tab="log">🎲 Dice &amp; Log</button>
+          <button type="button" class="drawer-tab active" data-drawer-tab="sheet">Sheet &amp; DM</button>
+          <button type="button" class="drawer-tab" data-drawer-tab="log">Dice &amp; Log</button>
         </div>
-        <button id="tablet-drawer-close" class="icon-btn" type="button" aria-label="Close Drawer">✕</button>
+        <button id="tablet-drawer-close" class="icon-btn" type="button" aria-label="Close">&times;</button>
       </div>
       <div id="tablet-drawer-body" class="drawer-body"></div>
     </div>
 
-    <!-- MOBILE FIXED BOTTOM THUMB BAR (< 768px) -->
-    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <!-- MOBILE BOTTOM BAR -->
+    <nav class="mobile-bottom-nav" aria-label="Tabletop Views">
       <button type="button" class="mob-tab active" data-pane="map">
-        <span class="mob-ico">🗺️</span><span>Map</span>
+        <span class="mob-ico">&#9635;</span><span>Map</span>
       </button>
       <button type="button" class="mob-tab" data-pane="sheet">
-        <span class="mob-ico">⚔️</span><span>Hero &amp; DM</span>
+        <span class="mob-ico">&#9876;</span><span>Sheet</span>
       </button>
       <button type="button" class="mob-tab" data-pane="log">
-        <span class="mob-ico">🎲</span><span>Dice &amp; Log</span>
+        <span class="mob-ico">&#9861;</span><span>Dice &amp; Log</span>
       </button>
     </nav>
   </div>
 
-  <!-- PeerJS for global zero-server Internet multiplayer + optional local Socket.IO -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="./sharedGameEngine.js"></script>
   <script src="./sfx.js"></script>
