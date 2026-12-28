@@ -3,18 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d0914" />
-  <meta name="description" content="Realms of Valor — An atmospheric, free online Dungeons & Dragons virtual tabletop designed for desktop, iPad, and mobile. Share a 5-character room code and play together anywhere." />
-  <meta property="og:title" content="Realms of Valor — Forge Your Legend Online" />
-  <meta property="og:description" content="Gather your party across PC, Mac, iPad, iPhone & Android with instant cloud room codes, textured battlemaps, spell VFX, sound FX, and optional AI Monster turns." />
+  <meta name="theme-color" content="#16120f" />
+  <meta name="description" content="Realms of Valor — A classic tabletop Dungeons & Dragons virtual tabletop for friends across PC, Mac, iPad, and phone. Instant room codes, tactical battlemaps, monster stat blocks, and a playable solo tutorial duel." />
+  <meta property="og:title" content="Realms of Valor — Virtual Tabletop for Dungeons &amp; Dragons" />
+  <meta property="og:description" content="Gather your party around a shared tactical battlemap with room codes, character folios, dice tray, and an interactive sparring tutorial." />
   <meta property="og:image" content="./assets/hero-banner.jpg" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Realms of Valor" />
-  <title>Realms of Valor — Free Online D&amp;D Virtual Tabletop</title>
+  <title>Realms of Valor — Virtual Tabletop for Dungeons &amp; Dragons</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" href="./icons/favicon.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
@@ -26,222 +25,222 @@
   </script>
 </head>
 <body>
-  <!-- STICKY GLASS NAVBAR -->
   <header class="site-header" id="site-header">
     <div class="container nav-inner">
       <a href="#top" class="site-brand">
-        <img src="./icons/favicon.png" alt="Realms of Valor" class="nav-logo" />
+        <svg class="brand-svg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5"/>
+          <polygon points="16,6 25,18 7,18"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="3" y1="9.5" x2="7" y2="18"/>
+          <line x1="29" y1="9.5" x2="25" y2="18"/>
+          <line x1="7" y1="18" x2="16" y2="30"/>
+          <line x1="25" y1="18" x2="16" y2="30"/>
+        </svg>
         <span>Realms of Valor</span>
       </a>
 
       <nav id="site-nav" class="site-nav">
-        <a href="#features">Features</a>
-        <a href="#tutorial">How to Play</a>
-        <a href="#heroes">Champions</a>
+        <a href="#compendium">Compendium</a>
+        <a href="#heroes">Classes</a>
         <a href="#maps">Realms</a>
         <a href="#bestiary">Bestiary</a>
-        <a href="#dice-demo">Dice Shrine</a>
-        <a href="#devices">iPad &amp; Mobile</a>
-        <a href="#faq">FAQ</a>
+        <a href="#tutorial">How to Play</a>
+        <a href="#download">Editions</a>
       </nav>
 
       <div class="nav-actions">
-        <button id="nav-install-btn" class="btn-glass small hidden" type="button">📲 Install</button>
-        <a href="./play.html" class="btn-gold small shimmer">⚔️ Play Free</a>
-        <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="Toggle Menu">☰</button>
+        <button id="nav-install-btn" class="btn-brass-outline small hidden" type="button">Install</button>
+        <a href="./play.html" class="btn-crimson small">Play Now</a>
+        <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="Menu">&#9776;</button>
       </div>
     </div>
   </header>
 
   <main id="top">
-    <!-- CINEMATIC FULL-BLEED HERO -->
+    <!-- HERO -->
     <section class="hero">
-      <img src="./assets/hero-banner.jpg" alt="Adventuring party overlooking a volcanic dragon peak" class="hero-art" />
+      <img src="./assets/hero-banner.jpg" alt="Adventurers overlooking a volcanic peak beneath a circling dragon" class="hero-art" />
       <div class="hero-vignette"></div>
-      <canvas id="hero-embers" class="hero-embers" aria-hidden="true"></canvas>
 
-      <div class="container hero-content">
-        <div class="hero-copy">
-          <div class="eyebrow">
-            <span class="pulse-dot"></span>
-            FREE FOREVER &bull; ZERO SIGN-UP &bull; PC, iPAD &amp; MOBILE
-          </div>
-          <h1>Forge Your Legend.<br /><span class="gold-shimmer">Roll for Initiative.</span></h1>
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-kicker">Online Tabletop Roleplaying</div>
+          <h1>Realms of Valor<em>Roll for Initiative.</em></h1>
           <p class="hero-lead">
-            Gather your party in seconds inside an illuminated dark-fantasy tabletop built for <strong>desktop, iPad, and phones</strong>. Share a 5-character room code, unleash animated spells, and battle dragons together — anywhere on Earth.
+            A streamlined Dungeons &amp; Dragons tabletop built for gathering your friends around one shared map — whether seated across a laptop, an iPad, or a phone. No accounts. No subscriptions. Open a table and play.
           </p>
 
           <div class="hero-ctas">
-            <a href="./play.html" class="btn-gold xl shimmer">⚔️ Enter the Realm Free</a>
-            <a href="#devices" class="btn-glass xl">📱 iPad &amp; App Setup</a>
+            <a href="./play.html" class="btn-crimson large">Enter the Tabletop</a>
+            <a href="./play.html?tutorial=1" class="btn-brass-outline large">Play Tutorial Duel</a>
           </div>
 
-          <form id="quick-join-form" class="quick-join-bar">
-            <span class="qj-icon">🔑</span>
-            <input id="quick-room-code" type="text" maxlength="6" placeholder="ROOM CODE (e.g. K7X4P)" autocomplete="off" />
-            <button type="submit" class="btn-join-inline">Join Party →</button>
+          <form id="quick-join-form" class="join-row">
+            <input id="quick-room-code" type="text" maxlength="6" placeholder="Room Code (e.g. K7X4P)" autocomplete="off" />
+            <button type="submit" class="btn-iron small">Join Table</button>
           </form>
 
-          <div class="trust-row">
-            <span>✓ Global WebRTC Cloud Rooms</span>
-            <span>✓ Sound FX &amp; Crit Animations</span>
-            <span>✓ Built-in Co-op Monster AI</span>
+          <div class="hero-meta-line">
+            Desktop &middot; iPad &middot; Phone &middot; Free &amp; Open-Source
           </div>
         </div>
 
-        <div class="hero-float-cards">
-          <div class="live-card">
-            <div class="live-card-head">
-              <span class="live-pill"><span class="pulse-dot green"></span> LIVE PREVIEW</span>
-              <span id="preview-ping-label" class="ping-label">Click any tile to ping</span>
-            </div>
-            <canvas id="hero-preview-canvas" width="560" height="385"></canvas>
-            <div class="live-card-foot">
-              <span>🔥 Animated Torchlight</span>
-              <span>✨ Spell VFX</span>
-              <span>👆 Touch Ready</span>
-            </div>
+        <div class="map-plate">
+          <div class="map-plate-caption">
+            <span>Tabletop Plate I &mdash; Tavern</span>
+            <span id="preview-ping-label">Select a square</span>
+          </div>
+          <canvas id="hero-preview-canvas" width="560" height="385"></canvas>
+          <div class="plate-foot">
+            <span>16&times;11 Tactical Grid</span>
+            <span>Interactive Preview</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- STATS RIBBON -->
-    <section class="stats-ribbon">
-      <div class="container stats-row">
-        <div class="stat-pill"><strong>6</strong><span>Hero Classes</span></div>
-        <div class="stat-pill"><strong>4</strong><span>Painted Realms</span></div>
-        <div class="stat-pill"><strong>6</strong><span>Deadly Monsters</span></div>
-        <div class="stat-pill"><strong>∞</strong><span>Free Cloud Rooms</span></div>
-        <div class="stat-pill"><strong>$0</strong><span>No Subscriptions</span></div>
-      </div>
-    </section>
-
-    <!-- FEATURES -->
-    <section id="features" class="section">
+    <!-- COMPENDIUM / FEATURES -->
+    <section id="compendium" class="section">
       <div class="container">
-        <div class="section-heading">
-          <span class="section-tag">Next-Gen Tabletop Feel</span>
-          <h2>Crafted to Make Game Night Unforgettable</h2>
-          <p>Every roll echoes, every spell bursts with sparks, and every device in your group feels native.</p>
+        <div class="chapter-heading">
+          <span class="chapter-num">Chapter I &middot; The Compendium</span>
+          <h2>Tools of the Dungeon Master</h2>
+          <div class="ornament-rule"><span>&#9670;</span></div>
+          <p>Everything needed to run a brisk evening of swordplay, sorcery, and questionable decisions.</p>
         </div>
 
-        <div class="features-grid">
-          <article class="feature-card">
-            <div class="feature-icon-wrap gold">✨</div>
-            <h3>Animated Combat &amp; VFX</h3>
-            <p>Watch Fireballs erupt across the grid, floating damage numbers pop on impact, screen-shake rattle on <strong>Natural 20s</strong>, and golden aura rings highlight whose turn it is.</p>
-          </article>
+        <div class="compendium-grid">
+          <div class="comp-entry">
+            <div class="comp-entry-head">
+              <svg class="comp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+              <h3>Shared Room Codes</h3>
+            </div>
+            <p>Create a table to receive a five-character code and invite link. Friends join directly in their browser via peer-to-peer WebRTC or local Wi-Fi.</p>
+          </div>
 
-          <article class="feature-card">
-            <div class="feature-icon-wrap violet">🔊</div>
-            <h3>Procedural Tavern SFX</h3>
-            <p>Built-in Web Audio sound design delivers dice clatter, blade strikes, arcane chimes, healing chords, and heroic fanfare — zero downloads and instant mute toggle.</p>
-          </article>
+          <div class="comp-entry">
+            <div class="comp-entry-head">
+              <svg class="comp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M9 4v16M15 4v16"/></svg>
+              <h3>Tactical Grid &amp; Fog</h3>
+            </div>
+            <p>Move tokens by dragging, tapping empty tiles, using keyboard arrows, or opening the touch directional pad. Conceal distant chambers with Fog of War.</p>
+          </div>
 
-          <article class="feature-card">
-            <div class="feature-icon-wrap cyan">📱</div>
-            <h3>True iPad &amp; Mobile UX</h3>
-            <p>Adaptive tablet split-drawer, thumb-friendly mobile bottom navigation, optional on-screen D-pad, and tap-to-move tiles make phone &amp; iPad sessions effortless.</p>
-          </article>
+          <div class="comp-entry">
+            <div class="comp-entry-head">
+              <svg class="comp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg>
+              <h3>With or Without a DM</h3>
+            </div>
+            <p>Let one friend take the Dungeon Master seat to narrate and conjure encounters — or run pure co-op using automated monster turns.</p>
+          </div>
 
-          <article class="feature-card">
-            <div class="feature-icon-wrap emerald">🌐</div>
-            <h3>5-Character Global Rooms</h3>
-            <p>No accounts, no port forwarding, no lobby queues. Spin up an encrypted peer-to-peer Cloud Room and share a link — friends join in under 5 seconds.</p>
-          </article>
+          <div class="comp-entry">
+            <div class="comp-entry-head">
+              <svg class="comp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+              <h3>Polyhedral Dice &amp; Crits</h3>
+            </div>
+            <p>Roll d4 through d100 or custom formulas such as <code>2d6+3</code>. Attack rolls compare against Armor Class automatically, doubling dice on a Natural 20.</p>
+          </div>
 
-          <article class="feature-card">
-            <div class="feature-icon-wrap amber">🤖</div>
-            <h3>Play With or Without a DM</h3>
-            <p>Seat a Dungeon Master to narrate and conjure ambushes, or toggle <strong>Auto Monster Turn</strong> so the entire party can adventure together co-op style.</p>
-          </article>
+          <div class="comp-entry">
+            <div class="comp-entry-head">
+              <svg class="comp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h13a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2V5z"/><line x1="8" y1="9" x2="15" y2="9"/><line x1="8" y1="13" x2="15" y2="13"/></svg>
+              <h3>Streamlined Folios</h3>
+            </div>
+            <p>Click any ability score to roll a check, track Hit Points, Armor Class, gold, notes, and limited spell uses, then recover fully with a Long Rest.</p>
+          </div>
 
-          <article class="feature-card">
-            <div class="feature-icon-wrap crimson">🌫️</div>
-            <h3>Fog of War &amp; Live Grid</h3>
-            <p>Textured wooden planks, carved crypt flagstones, flickering lava rivers, and revealable Fog of War let you build tension room by room.</p>
-          </article>
+          <div class="comp-entry">
+            <div class="comp-entry-head">
+              <svg class="comp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="13" height="10" rx="1"/><rect x="16" y="8" width="5" height="11" rx="1"/><line x1="6" y1="17" x2="13" y2="17"/></svg>
+              <h3>Phone, iPad &amp; Desktop</h3>
+            </div>
+            <p>Built with a slide-over drawer for iPad, a bottom tab bar and directional pad for phones, and a three-column table view for desktop screens.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- CHAMPIONS / HERO CLASSES -->
+    <!-- HERO CLASSES FOLIO -->
     <section id="heroes" class="section section-alt">
       <div class="container">
-        <div class="section-heading">
-          <span class="section-tag">Choose Your Champion</span>
-          <h2>Six Iconic Adventuring Classes</h2>
-          <p>Inspect stats, hit points, armor class, and signature spells — then jump directly into battle as your chosen hero.</p>
+        <div class="chapter-heading">
+          <span class="chapter-num">Chapter II &middot; Adventurers</span>
+          <h2>Choose Your Calling</h2>
+          <div class="ornament-rule"><span>&#9670;</span></div>
+          <p>Six classic archetypes balanced for swift skirmishes and memorable heroics.</p>
         </div>
 
         <div id="hero-class-tabs" class="class-tabs"></div>
-        <div id="hero-class-detail" class="class-detail-card"></div>
+        <div id="hero-class-detail" class="folio-card"></div>
       </div>
     </section>
 
-    <!-- FOUR PAINTED REALMS -->
+    <!-- ATLAS OF REALMS -->
     <section id="maps" class="section">
       <div class="container">
-        <div class="section-heading">
-          <span class="section-tag">Explore the Atlas</span>
-          <h2>Four Ready-to-Conquer Realms</h2>
-          <p>Each battlefield features custom environment art and a richly textured 16&times;11 tactical grid loaded with terrain hazards and treasure chests.</p>
+        <div class="chapter-heading">
+          <span class="chapter-num">Chapter III &middot; The Atlas</span>
+          <h2>Four Battlefields</h2>
+          <div class="ornament-rule"><span>&#9670;</span></div>
+          <p>Switch effortlessly between painted scenes and live tactical grids, each stocked with terrain cover, hazards, and treasure.</p>
         </div>
 
         <div id="maps-gallery" class="maps-grid"></div>
       </div>
     </section>
 
-    <!-- BESTIARY -->
+    <!-- MONSTER MANUAL -->
     <section id="bestiary" class="section section-alt">
       <div class="container">
-        <div class="section-heading">
-          <span class="section-tag">Monsters &amp; Bosses</span>
-          <h2>Face the Bestiary</h2>
-          <p>Summon raiders, undead archers, shape-shifting mimics, or the fearsome Young Red Dragon mid-encounter.</p>
+        <div class="chapter-heading">
+          <span class="chapter-num">Chapter IV &middot; Bestiary</span>
+          <h2>Creatures &amp; Adversaries</h2>
+          <div class="ornament-rule"><span>&#9670;</span></div>
+          <p>Stat blocks ready to summon at a moment's notice whenever your party opens the wrong door.</p>
         </div>
 
         <div id="bestiary-grid" class="bestiary-grid"></div>
       </div>
     </section>
 
-    <!-- INTERACTIVE DICE SHRINE -->
+    <!-- DICE TRAY -->
     <section id="dice-demo" class="section">
       <div class="container">
-        <div class="dice-shrine">
+        <div class="dice-tray">
           <canvas id="dice-sparks" class="dice-sparks" aria-hidden="true"></canvas>
-          <div class="dice-shrine-left">
-            <div class="dice-shrine-head">
-              <span class="section-tag">Interactive Test</span>
-              <button id="demo-mute-btn" class="sound-chip" type="button">🔊 SFX On</button>
+          <div class="dice-left">
+            <div class="dice-head-row">
+              <span class="chapter-num" style="margin:0;">Chapter V &middot; Dice Tray</span>
+              <button id="demo-mute-btn" class="sound-chip" type="button">Sound On</button>
             </div>
-            <h2>Test the Dice Shrine</h2>
-            <p>Feel the crunch of a Natural 20 with live procedural sound effects and spark bursts right here on the homepage.</p>
+            <h2>Test the Dice</h2>
+            <p>Try a straight d20 or enter a custom roll expression before taking your seat at the table.</p>
             <div class="demo-dice-grid">
               <button type="button" class="demo-die-btn" data-die="1d4">d4</button>
               <button type="button" class="demo-die-btn" data-die="1d6">d6</button>
               <button type="button" class="demo-die-btn" data-die="1d8">d8</button>
               <button type="button" class="demo-die-btn" data-die="1d10">d10</button>
               <button type="button" class="demo-die-btn" data-die="1d12">d12</button>
-              <button type="button" class="demo-die-btn gold" data-die="1d20">🎲 Roll d20</button>
+              <button type="button" class="demo-die-btn gold" data-die="1d20">Roll d20</button>
               <button type="button" class="demo-die-btn" data-die="1d100">d100</button>
             </div>
             <form id="demo-dice-form" class="demo-dice-form">
-              <input id="demo-dice-input" type="text" value="2d6+3" placeholder="e.g. 1d20+5 or 4d6" />
-              <button type="submit" class="btn-gold">Roll Formula</button>
+              <input id="demo-dice-input" type="text" value="2d6+3" placeholder="e.g. 1d20+5" />
+              <button type="submit" class="btn-crimson small">Roll</button>
             </form>
           </div>
 
-          <div class="dice-shrine-right">
-            <div id="demo-roll-display" class="demo-roll-display">
-              <div class="demo-roll-label">Ready to roll</div>
+          <div class="dice-right">
+            <div id="demo-roll-display" class="felt-well">
+              <div class="demo-roll-label">Awaiting Roll</div>
               <div class="demo-d20-stage">
                 <div class="d20-poly">
                   <span id="demo-roll-number" class="demo-roll-number">20</span>
                 </div>
               </div>
-              <div class="demo-roll-breakdown">Natural 20s unleash double damage &amp; golden fanfare!</div>
+              <div class="demo-roll-breakdown">A Natural 20 doubles your weapon damage dice.</div>
             </div>
             <div id="demo-roll-history" class="demo-roll-history"></div>
           </div>
@@ -249,120 +248,120 @@
       </div>
     </section>
 
-    <!-- PLAY ANYWHERE: DESKTOP, IPAD, MOBILE -->
-    <section id="devices" class="section section-alt">
-      <div class="container">
-        <div class="section-heading">
-          <span class="section-tag">Cross-Platform Party Play</span>
-          <h2>Desktop, iPad &amp; Mobile — Together</h2>
-          <p>Mix friends on laptops, iPads, iPhones, and Android phones inside the exact same live multiplayer room.</p>
-        </div>
-
-        <div class="devices-grid">
-          <div class="device-card featured">
-            <div class="dl-icon">🌐</div>
-            <h3>Instant Web App</h3>
-            <p>Click and play right now in Chrome, Safari, Edge, or Firefox with zero downloads or accounts.</p>
-            <a href="./play.html" class="btn-gold full shimmer">Launch Tabletop →</a>
-            <span class="dl-meta">Fastest way to start a session tonight</span>
-          </div>
-
-          <div class="device-card">
-            <div class="dl-icon">📱</div>
-            <h3>iPad &amp; iPhone</h3>
-            <p>Crafted with a dedicated tablet drawer, bottom thumb bar, touch D-pad, and tap-to-move battlemap tiles.</p>
-            <button id="dl-install-pwa-btn" type="button" class="btn-glass full">📲 Add to Home Screen</button>
-            <span id="pwa-hint-text" class="dl-meta">Safari: Share → Add to Home Screen</span>
-          </div>
-
-          <div class="device-card">
-            <div class="dl-icon">💻</div>
-            <h3>Windows Desktop</h3>
-            <p>Download the tiny standalone <code>.exe</code> launcher with custom D20 icon and chromeless native window.</p>
-            <a href="https://github.com/belalw67-prog/realms-of-valor/releases/tag/v1.0.0" class="btn-glass full" target="_blank" rel="noopener">Download v1.0.0 (.exe)</a>
-            <span class="dl-meta">Free &amp; open-source on GitHub Releases</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- NEW TO D&D? BEGINNER TUTORIAL SECTION -->
+    <!-- FIRST TURN / TUTORIAL -->
     <section id="tutorial" class="section section-alt">
       <div class="container">
-        <div class="section-heading">
-          <span class="section-tag">New to D&amp;D?</span>
-          <h2>Learn How to Play in 60 Seconds</h2>
-          <p>Never rolled a d20 before? Everything you need to know fits in four simple ideas — plus an interactive walkthrough inside the game!</p>
+        <div class="chapter-heading">
+          <span class="chapter-num">Chapter VI &middot; First Session</span>
+          <h2>Learn D&amp;D by Playing</h2>
+          <div class="ornament-rule"><span>&#9670;</span></div>
+          <p>New to tabletop roleplaying? Step into a live solo sparring match against Mentor Eldrin's Goblin and learn every rule firsthand.</p>
         </div>
 
         <div class="tutorial-grid">
           <div class="tut-guide-card">
-            <div class="tut-guide-num">1</div>
-            <h3>🎲 The d20 Rule</h3>
-            <p>Whenever you try something risky (swing a sword, cast a spell, sneak past a guard), roll a <strong>20-sided die</strong> + your stat modifier. Roll higher than the target number and you succeed!</p>
+            <div class="tut-roman">I. The Check</div>
+            <h3>The d20 Rule</h3>
+            <p>Whenever an outcome is uncertain, roll a 20-sided die and add your relevant ability modifier. Match or beat the target number to succeed.</p>
           </div>
           <div class="tut-guide-card">
-            <div class="tut-guide-num">2</div>
-            <h3>🛡️ HP vs AC</h3>
-            <p><strong>HP (Hit Points)</strong> is your health — if it hits 0, you fall. <strong>AC (Armor Class)</strong> is your defense — enemies must roll equal or higher than your AC to damage you.</p>
+            <div class="tut-roman">II. Defense</div>
+            <h3>HP &amp; Armor Class</h3>
+            <p>Hit Points measure how much punishment you can withstand. Armor Class (AC) is the roll an attacker must meet to strike you.</p>
           </div>
           <div class="tut-guide-card">
-            <div class="tut-guide-num">3</div>
-            <h3>🗺️ Your Turn in Combat</h3>
-            <p>Hit <strong>Roll Initiative</strong> when monsters appear. On your turn (glowing gold ring): <strong>Move</strong> your token, <strong>Target</strong> a foe, use an <strong>Attack or Spell</strong>, then tap <strong>Next Turn</strong>.</p>
+            <div class="tut-roman">III. Combat</div>
+            <h3>Initiative &amp; Turns</h3>
+            <p>When danger breaks out, everyone rolls Initiative. On your turn: move across the grid, choose a target, unleash an attack or spell, then pass the turn.</p>
           </div>
           <div class="tut-guide-card">
-            <div class="tut-guide-num">4</div>
-            <h3>🌟 Crits &amp; Long Rests</h3>
-            <p>Rolling a <strong>Natural 20</strong> is a Critical Hit (double damage dice!). Between battles, hit <strong>🏕️ Rest</strong> to heal everyone to full HP and recharge all spells.</p>
+            <div class="tut-roman">IV. Recovery</div>
+            <h3>Crits &amp; Long Rests</h3>
+            <p>A Natural 20 hits automatically for double damage dice. Between battles, take a Long Rest to restore Hit Points and spell charges.</p>
           </div>
         </div>
 
         <div class="tutorial-cta-row">
-          <a href="./play.html?tutorial=1" class="btn-gold xl shimmer">⚔️ Play Live Training Duel vs Mentor →</a>
+          <a href="./play.html?tutorial=1" class="btn-crimson large">Begin Live Training Duel</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDITIONS / DOWNLOAD -->
+    <section id="download" class="section">
+      <div class="container">
+        <div class="chapter-heading">
+          <span class="chapter-num">Chapter VII &middot; Editions</span>
+          <h2>Play Across Every Device</h2>
+          <div class="ornament-rule"><span>&#9670;</span></div>
+          <p>Every edition shares the exact same multiplayer rooms, dice engine, and maps.</p>
+        </div>
+
+        <div class="devices-grid">
+          <div class="device-card featured">
+            <h3>Browser Tabletop</h3>
+            <p>Open and play immediately on Chrome, Safari, Edge, or Firefox. Zero downloads and no sign-up required.</p>
+            <a href="./play.html" class="btn-crimson full">Open Tabletop</a>
+            <span class="dl-meta">Windows, macOS, Linux &amp; Chromebooks</span>
+          </div>
+
+          <div class="device-card">
+            <h3>iPad &amp; Mobile App</h3>
+            <p>Install to your home screen for full-screen play, a tablet slide-over drawer, mobile tab bar, and on-screen directional pad.</p>
+            <button id="dl-install-pwa-btn" type="button" class="btn-brass-outline full">Add to Home Screen</button>
+            <span id="pwa-hint-text" class="dl-meta">iOS Safari: Share &rarr; Add to Home Screen</span>
+          </div>
+
+          <div class="device-card">
+            <h3>Windows Desktop (.exe)</h3>
+            <p>Lightweight standalone desktop launcher with a custom crest icon that opens cleanly in its own window.</p>
+            <a href="https://github.com/belalw67-prog/realms-of-valor/releases/tag/v1.0.0" class="btn-brass-outline full" target="_blank" rel="noopener">Download v1.0.0</a>
+            <span class="dl-meta">Open-source build on GitHub Releases</span>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- FAQ -->
-    <section id="faq" class="section">
+    <section id="faq" class="section section-alt">
       <div class="container faq-container">
-        <div class="section-heading">
-          <span class="section-tag">Answers</span>
-          <h2>Frequently Asked Questions</h2>
+        <div class="chapter-heading">
+          <span class="chapter-num">Notes &amp; Questions</span>
+          <h2>Before You Set Forth</h2>
+          <div class="ornament-rule"><span>&#9670;</span></div>
         </div>
 
         <div class="faq-list">
           <details class="faq-item" open>
-            <summary>Is Realms of Valor really 100% free?</summary>
-            <p>Yes! No accounts, no monthly fees, no locked maps or dice. It runs on free GitHub Pages hosting and peer-to-peer WebRTC rooms. If you ever compare paid VTTs like Roll20 Plus or Foundry VTT, free alternatives include Realms of Valor or Owlbear Rodeo's free tier.</p>
+            <summary>Is Realms of Valor completely free?</summary>
+            <p>Yes. There are no accounts, subscriptions, or paywalls. It is hosted freely on GitHub Pages with peer-to-peer WebRTC rooms. Free alternatives to paid VTTs (such as Roll20 Plus or Foundry VTT) include Realms of Valor or Owlbear Rodeo's free tier.</p>
           </details>
           <details class="faq-item">
-            <summary>Does it actually play well on iPad and phones?</summary>
-            <p>Yes! On iPad, the battlemap stays front-and-center with a smooth slide-over side drawer for your character sheet, spells, DM controls, and dice. On phones, a thumb-friendly bottom navigation bar, collapsible on-screen D-pad, and tap-to-move tiles make every turn effortless.</p>
+            <summary>Can we play without a human Dungeon Master?</summary>
+            <p>Yes. Use the Auto Monster Turn control so the built-in AI advances enemies, rolls their attacks, and records results in the chronicle automatically.</p>
           </details>
           <details class="faq-item">
-            <summary>Can we play co-op with zero human Dungeon Master?</summary>
-            <p>Absolutely. If nobody takes the DM seat, everyone can click <strong>Auto Monster Turn</strong> so the built-in AI advances enemies, rolls their attacks, and logs combat automatically.</p>
+            <summary>Does it work properly on iPad and phones?</summary>
+            <p>Yes. Tablets display the map full-width with a collapsible side drawer for your sheet and dice; phones provide a bottom navigation bar, tap-to-move tiles, and a toggleable directional pad.</p>
           </details>
           <details class="faq-item">
-            <summary>Can I host my own copy or play offline over Wi-Fi?</summary>
-            <p>Yes! Grab the open-source code from GitHub and run <code>node server.js</code> for LAN Wi-Fi sessions, or fork the repo and publish your customized edition to GitHub Pages for free.</p>
+            <summary>Can we host a private local Wi-Fi server?</summary>
+            <p>Yes. Run <code>node server.js</code> from the repository on GitHub for LAN play, or fork the repo to host your own copy on GitHub Pages for free.</p>
           </details>
         </div>
       </div>
     </section>
 
-    <!-- FINAL CTA -->
+    <!-- FINAL BANNER -->
     <section class="cta-banner">
       <img src="./assets/lair.jpg" alt="Volcanic dragon cavern" class="cta-bg" />
       <div class="cta-overlay"></div>
       <div class="container cta-inner">
-        <h2>The Dragon Awaits Your Party</h2>
-        <p>Spin up a room code in three seconds and roll your first d20 tonight.</p>
+        <h2>The Hearth Is Lit &amp; the Dice Are Ready</h2>
+        <p>Gather your party and forge a story worth remembering.</p>
         <div class="hero-ctas center">
-          <a href="./play.html" class="btn-gold xl shimmer">⚔️ Start a Free Game</a>
-          <a href="https://github.com/belalw67-prog/realms-of-valor" class="btn-glass xl" target="_blank" rel="noopener">⭐ Star on GitHub</a>
+          <a href="./play.html" class="btn-crimson large">Start a Table</a>
+          <a href="https://github.com/belalw67-prog/realms-of-valor" class="btn-brass-outline large" target="_blank" rel="noopener">Source on GitHub</a>
         </div>
       </div>
     </section>
@@ -371,17 +370,20 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-brand">
-        <img src="./icons/favicon.png" alt="Logo" class="nav-logo" />
+        <svg class="brand-svg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5"/>
+          <polygon points="16,6 25,18 7,18"/>
+        </svg>
         <div>
           <strong>Realms of Valor</strong>
-          <p>Free, open-source online D&amp;D virtual tabletop for web, desktop, iPad &amp; mobile.</p>
+          <p>Free, open-source virtual tabletop for Dungeons &amp; Dragons.</p>
         </div>
       </div>
       <div class="footer-links">
-        <a href="./play.html">Play Now</a>
-        <a href="#heroes">Champions</a>
+        <a href="./play.html">Tabletop</a>
+        <a href="./play.html?tutorial=1">Tutorial Duel</a>
+        <a href="#heroes">Classes</a>
         <a href="#maps">Realms</a>
-        <a href="https://github.com/belalw67-prog/realms-of-valor/releases/tag/v1.0.0" target="_blank" rel="noopener">Windows App</a>
         <a href="https://github.com/belalw67-prog/realms-of-valor" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
