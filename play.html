@@ -44,6 +44,11 @@
       </div>
 
       <form id="lobby-form">
+        <div id="world-picker-group" class="form-group">
+          <label>Choose Your World</label>
+          <div id="world-cards" class="world-picker-grid"></div>
+        </div>
+
         <div id="join-code-group" class="form-group hidden">
           <label for="room-code-input">Room Code</label>
           <input id="room-code-input" type="text" maxlength="6" placeholder="K7X4P" autocomplete="off" />
@@ -181,8 +186,11 @@
 
         <div id="world-controls-section" class="panel-section">
           <div class="section-header">
-            <h2>DM Controls</h2>
+            <h2>Campaign &amp; DM</h2>
+            <span id="act-badge" class="badge">Act I</span>
           </div>
+
+          <button id="next-act-btn" class="primary-cta" type="button" style="padding:0.55rem 0.75rem;font-size:0.74rem;margin-bottom:0.65rem;">Advance to Next Act &rarr;</button>
 
           <div class="dm-control-group">
             <label for="dm-map-select">Battlefield</label>
