@@ -168,10 +168,23 @@ async function init() {
   const params = new URLSearchParams(window.location.search);
   const invitedRoom = params.get('room');
   const invitedMode = params.get('net');
+  const preClass = params.get('class');
+  const preMap = params.get('map');
+  const preMode = params.get('mode');
+  if (preClass && META.classes[preClass]) {
+    selectedClassId = preClass;
+    renderClassCards();
+  }
+  if (preMap && META.maps[preMap]) {
+    startingMapSelect.value = preMap;
+  }
   if (invitedMode === 'local' && hasLocalServer) {
     transportSelect.value = 'local';
   } else if (invitedMode === 'cloud') {
     transportSelect.value = 'cloud';
+  }
+  if (preMode === 'join') {
+    setLobbyMode('join');
   }
   if (invitedRoom) {
     setLobbyMode('join');
@@ -887,7 +900,10 @@ window.addEventListener('keydown', (evt) => {
 // UI CONTROLS & NATIVE SHARE SHEET
 // ==========================================
 copyInviteBtn.addEventListener('click', async () => {
-  const url = `${window.location.origin}${window.location.pathname}?room=${roomState.code}&net=${activeTransport}`;
+  const basePath = window.location.pathname.endsWith('/')
+    ? `${window.location.pathname}play.html`
+    : window.location.pathname;
+  const url = `${window.location.origin}${basePath}?room=${roomState.code}&net=${activeTransport}`;
   if (navigator.share) {
     try {
       await navigator.share({
