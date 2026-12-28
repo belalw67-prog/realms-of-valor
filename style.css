@@ -1176,6 +1176,79 @@ input:focus, select:focus, textarea:focus {
   background: var(--gold-bright);
 }
 
+/* PLAYABLE SOLO DUEL MENTOR STYLING */
+.solo-duel-cta {
+  width: 100%;
+  margin-top: 0.65rem;
+  padding: 0.72rem 1rem;
+  border-radius: 11px;
+  background: rgba(157, 123, 255, 0.14);
+  border: 1.5px solid rgba(157, 123, 255, 0.5);
+  color: #e4dbff;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.solo-duel-cta:hover {
+  background: rgba(157, 123, 255, 0.25);
+  border-color: #c2b0ff;
+}
+
+.mentor-card {
+  border-color: #ffe08a;
+  max-width: 540px;
+}
+
+.mentor-avatar {
+  background: radial-gradient(circle, rgba(242, 186, 84, 0.28), rgba(40, 26, 62, 0.9));
+  border: 2px solid var(--gold-bright);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1.45rem !important;
+}
+
+.duel-task {
+  background: rgba(92, 124, 250, 0.14);
+  border-color: rgba(116, 143, 252, 0.45);
+  color: #dbe4ff;
+}
+
+.duel-feedback {
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 0.45rem 0.72rem;
+  border-radius: 9px;
+  margin-bottom: 0.7rem;
+  background: rgba(242, 186, 84, 0.14);
+  border: 1px solid rgba(242, 186, 84, 0.4);
+  color: var(--gold-bright);
+}
+
+.duel-feedback.good {
+  background: rgba(56, 217, 132, 0.15);
+  border-color: rgba(56, 217, 132, 0.5);
+  color: #96f2c7;
+}
+
+.duel-actions {
+  gap: 0.5rem;
+}
+
+.duel-wait-pill {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.full-tut { width: 100%; }
+
 @media (max-width: 767px) {
   .tut-overlay { inset: auto 0 calc(72px + env(safe-area-inset-bottom)) 0; }
   .tut-card { padding: 0.95rem 1rem; }
