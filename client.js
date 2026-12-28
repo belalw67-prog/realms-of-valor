@@ -17,6 +17,7 @@ let draggingTokenId = null;
 let dragPixelPos = null;
 let pointerDownPos = null;
 let lastSeenLogId = null;
+let tutorialWaypoint = null; // { x, y, label } drawn on battlemap during guided duel
 
 // VFX State
 let vfxParticles = [];
@@ -316,6 +317,11 @@ async function init() {
 
   // Start ambient animation loop (animated water/lava + particles + floating texts)
   requestAnimationFrame(animationLoop);
+
+  // If visitor clicked "Launch Interactive Tutorial" from website (?tutorial=1), launch the live solo duel right away!
+  if (params.get('tutorial') === '1' && window.RealmsTutorial?.startDuel) {
+    setTimeout(() => window.RealmsTutorial.startDuel(), 250);
+  }
 }
 
 function loadScriptOnce(src) {
@@ -380,7 +386,10 @@ function sendGameAction(action, payload = {}) {
     return;
   }
   if (hostRoomObj) {
-    if (Engine.applyRoomAction(hostRoomObj, myPlayerId, action, payload)) broadcastCloudState();
+    if (Engine.applyRoomAction(hostRoomObj, myPlayerId, action, payload)) {
+      broadcastCloudState();
+      if (window.RealmsTutorial?.onAction) window.RealmsTutorial.onAction(action, payload, hostRoomObj);
+    }
   } else if (guestHostConn && guestHostConn.open) {
     guestHostConn.send({ type: 'action', action, payload });
   }
@@ -529,17 +538,18 @@ lobbyForm.addEventListener('submit', async (e) => {
 });
 
 function enterTabletopUI(roomCode) {
-  const url = new URL(window.location.href);
-  url.searchParams.set('room', roomCode);
-  url.searchParams.set('net', activeTransport);
-  window.history.replaceState({}, '', url);
-  modeIndicator.textContent = activeTransport === 'cloud' ? '🌐' : '🏠';
+  if (activeTransport !== 'solo') {
+    const url = new URL(window.location.href);
+    url.searchParams.set('room', roomCode);
+    url.searchParams.set('net', activeTransport);
+    window.history.replaceState({}, '', url);
+  }
+  modeIndicator.textContent = activeTransport === 'solo' ? '🎓' : activeTransport === 'cloud' ? '🌐' : '🏠';
   lobbyScreen.classList.add('hidden');
   appShell.classList.remove('hidden');
   lastSeenLogId = roomState?.log?.[roomState.log.length - 1]?.id || null;
   syncPanelPlacement();
   renderAll(true);
-  if (window.RealmsTutorial) window.RealmsTutorial.maybeAutoStart();
 }
 
 function startLocalSocketSession(playerName) {
@@ -882,6 +892,26 @@ function drawBattlemap() {
   ctx.fillStyle = vg;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+  // Tutorial glowing waypoint beacon tile
+  if (tutorialWaypoint) {
+    const wx = tutorialWaypoint.x * TILE_SIZE;
+    const wy = tutorialWaypoint.y * TILE_SIZE;
+    const pulse = 0.5 + 0.5 * Math.sin(animPhase * 2.4);
+    ctx.save();
+    ctx.fillStyle = `rgba(255, 212, 59, ${0.18 + pulse * 0.22})`;
+    ctx.fillRect(wx + 2, wy + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+    ctx.strokeStyle = `rgba(255, 224, 102, ${0.7 + pulse * 0.3})`;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(wx + 3, wy + 3, TILE_SIZE - 6, TILE_SIZE - 6);
+    ctx.font = 'bold 9px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffe08a';
+    ctx.shadowColor = 'rgba(0,0,0,0.95)';
+    ctx.shadowBlur = 4;
+    ctx.fillText(tutorialWaypoint.label || 'STEP HERE', wx + TILE_SIZE / 2, wy + TILE_SIZE - 8);
+    ctx.restore();
+  }
+
   const activeCombatTokenId = roomState.inCombat && roomState.initiative[roomState.turnIndex] ? roomState.initiative[roomState.turnIndex].tokenId : null;
   const me = getMyPlayer();
 
@@ -1041,6 +1071,7 @@ canvas.addEventListener('pointerdown', (evt) => {
       dragPixelPos = { x: px, y: py };
       try { canvas.setPointerCapture(evt.pointerId); } catch {}
     }
+    if (window.RealmsTutorial?.onSelectToken) window.RealmsTutorial.onSelectToken(clicked);
     renderAll();
   }
 });
@@ -1168,5 +1199,109 @@ fogSlider.addEventListener('input', () => {
 function escapeHtml(str) {
   return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
+
+// Public bridge so the playable Tutorial Duel can spawn a live local training match & react to moves
+window.RealmsTabletop = {
+  startSoloRoom({ playerName, classId }) {
+    if (peerNode) { try { peerNode.destroy(); } catch {} peerNode = null; }
+    if (localSocket) { try { localSocket.disconnect(); } catch {} localSocket = null; }
+    hostConnections.clear();
+    activeTransport = 'solo';
+
+    const cleanName = String(playerName || playerNameInput?.value || 'Hero').trim() || 'Hero';
+    const chosenClass = Engine.CLASSES[classId || selectedClassId] ? (classId || selectedClassId) : 'fighter';
+    myPlayerId = `solo_${Date.now()}`;
+    const room = Engine.createRoomState('TRAIN', 'tavern');
+    room.tokens = {}; // Clear default spawns for a crisp 1v1 training duel!
+    room.log = [];
+
+    Engine.joinPlayerToRoom(room, {
+      playerId: myPlayerId,
+      playerName: cleanName,
+      role: 'player',
+      classId: chosenClass
+    });
+    const heroTok = Object.values(room.tokens)[0];
+    heroTok.x = 4;
+    heroTok.y = 5;
+
+    // Spawn Eldrin's Training Goblin right across from the hero!
+    const gobId = 'training_goblin';
+    room.tokens[gobId] = {
+      id: gobId,
+      name: 'Training Goblin',
+      kind: 'monster',
+      ownerId: null,
+      icon: '👺',
+      color: '#5c940d',
+      x: 7,
+      y: 5,
+      hp: 16,
+      maxHp: 16,
+      ac: 11,
+      tempAc: 0,
+      conditions: [],
+      monsterData: {
+        type: 'goblin',
+        name: 'Training Goblin',
+        icon: '👺',
+        color: '#5c940d',
+        maxHp: 16,
+        ac: 11,
+        initBonus: 1,
+        attackName: 'Wooden Practice Club',
+        toHit: 3,
+        damageDice: '1d4',
+        damageBonus: 1
+      }
+    };
+
+    room.log.push({
+      id: `log_tut_${Date.now()}`,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      kind: 'narration',
+      author: '🧙 Eldrin the Mentor',
+      text: `Welcome to the Training Courtyard, ${cleanName}! Today I'll play the Training Goblin against you and teach you every move of D&D.`
+    });
+
+    hostRoomObj = room;
+    roomState = Engine.serializeRoom(room);
+    selectedTargetId = null;
+    enterTabletopUI('TRAIN');
+    return { heroId: heroTok.id, goblinId: gobId, room };
+  },
+  getState: () => hostRoomObj || roomState,
+  getHero: () => getMyHeroToken(),
+  getGoblin: () => (hostRoomObj?.tokens?.training_goblin || roomState?.tokens?.training_goblin || null),
+  getSelectedTargetId: () => selectedTargetId,
+  selectTarget: (id) => { selectedTargetId = id; renderAll(); },
+  setWaypoint: (wp) => { tutorialWaypoint = wp; },
+  dispatch: (action, payload) => sendGameAction(action, payload),
+  mentorSay: (text, kind = 'narration') => {
+    if (!hostRoomObj) return;
+    hostRoomObj.log.push({
+      id: `log_m_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      kind,
+      author: '🧙 Eldrin the Mentor',
+      text
+    });
+    broadcastCloudState();
+  },
+  celebrate: (gx, gy) => {
+    spawnBurst(gx, gy, '#ffe066', 44);
+    spawnBurst(gx, gy, '#f2ba54', 28);
+    spawnFloatingText(gx, gy, 'VICTORY!', '#ffe066');
+    triggerShake();
+    if (SFX) SFX.crit();
+  },
+  returnToLobby: () => {
+    tutorialWaypoint = null;
+    appShell.classList.add('hidden');
+    lobbyScreen.classList.remove('hidden');
+    activeTransport = 'cloud';
+    hostRoomObj = null;
+  }
+};
 
 init();
