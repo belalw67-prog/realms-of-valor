@@ -26,6 +26,7 @@
       <div class="lobby-top-actions">
         <a href="./index.html" class="back-home-link" title="Back to the Realms of Valor Website">← Website</a>
         <div class="lobby-top-right">
+          <button id="lobby-tutorial-btn" class="install-btn" style="background:rgba(242,186,84,0.16);border:1px solid rgba(242,186,84,0.45);color:#ffe08a;" type="button">❓ How to Play</button>
           <span id="network-badge" class="net-pill">🌐 Global Cloud Ready</span>
           <button id="install-pwa-lobby-btn" class="install-btn hidden" type="button">📲 Install</button>
         </div>
@@ -112,6 +113,7 @@
       </div>
 
       <div class="room-controls">
+        <button id="tutorial-open-btn" class="icon-btn" type="button" title="Interactive How-to-Play Tutorial" aria-label="Open Tutorial">❓</button>
         <button id="sfx-toggle-btn" class="icon-btn" type="button" title="Toggle Sound FX" aria-label="Toggle Sound Effects">🔊</button>
         <button id="install-pwa-top-btn" class="install-btn hidden" type="button">📲 Install</button>
         <div class="room-pill" title="Share this room code or invite link with friends">
@@ -317,6 +319,7 @@
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="./sharedGameEngine.js"></script>
   <script src="./sfx.js"></script>
+  <script src="./tutorial.js"></script>
   <script src="./client.js"></script>
 </body>
 </html>
