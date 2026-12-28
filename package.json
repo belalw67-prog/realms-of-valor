@@ -1,0 +1,13 @@
+{
+  "name": "dnd-tabletop",
+  "version": "1.0.0",
+  "description": "Real-time multiplayer D&D-lite virtual tabletop to play with friends via room code",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}
