@@ -539,6 +539,7 @@ function enterTabletopUI(roomCode) {
   lastSeenLogId = roomState?.log?.[roomState.log.length - 1]?.id || null;
   syncPanelPlacement();
   renderAll(true);
+  if (window.RealmsTutorial) window.RealmsTutorial.maybeAutoStart();
 }
 
 function startLocalSocketSession(playerName) {
