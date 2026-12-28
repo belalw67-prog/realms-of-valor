@@ -2,7 +2,7 @@
   "name": "Realms of Valor — D&D Tabletop",
   "short_name": "Realms of Valor",
   "description": "Online Multiplayer Dungeons & Dragons Virtual Tabletop to play with friends anywhere via room code.",
-  "start_url": "./index.html",
+  "start_url": "./play.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
