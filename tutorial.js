@@ -1,119 +1,118 @@
-/* Realms of Valor — Playable Live Sparring Tutorial vs Mentor Eldrin */
+/* Realms of Valor — Playable Live Sparring Tutorial vs Mentor Eldrin (Classic D&D Edition) */
 (function () {
   const STORAGE_KEY = 'rov_tutorial_done';
 
-  // Interactive duel stages: each stage waits for the REAL player move (with an optional fallback button!)
   const STAGES = [
     {
       id: 'intro',
-      badge: 'Mentor Duel • Start',
-      icon: '🧙',
-      title: 'Welcome, Apprentice!',
-      say: "I'm <strong>Eldrin</strong>, your Dungeon Master! Instead of reading boring rules, let's <strong>actually play a real mini-duel</strong>. I'll control the <strong>Training Goblin</strong> across the tavern and teach you every move of D&amp;D as we fight!",
-      task: 'Tap <strong>Begin the Duel</strong> to step onto the mat.',
-      primaryLabel: '⚔️ Begin the Duel!',
+      badge: 'Training Courtyard · Prelude',
+      icon: 'E',
+      title: 'Welcome, Apprentice',
+      say: '“I am Eldrin, keeper of this tavern. Before you step into real peril, let us fight a brief sparring match. I shall command the Training Goblin across the floor and teach you every rule as we play.”',
+      task: 'Begin the duel to take your stance on the map.',
+      primaryLabel: 'Begin the Duel',
       mobilePane: 'map'
     },
     {
       id: 'move',
-      badge: 'Move 1 of 7 • Movement',
-      icon: '👣',
-      title: 'Step Up to Your Foe!',
-      say: 'On your turn, you can move up to your Speed across the grid. See the glowing <strong>STEP HERE</strong> tile beside my Goblin? Walk right up to him!',
-      task: '<strong>YOUR TURN:</strong> Drag your hero, tap the glowing tile, use <strong>WASD/Arrows</strong>, or tap <strong>🕹️ Pad</strong>.',
+      badge: 'Lesson I of VII · Movement',
+      icon: 'E',
+      title: 'Close the Distance',
+      say: '“On your turn, you may move across the grid up to your Speed. Step onto the marked brass square just beside my Goblin.”',
+      task: 'Your turn: Drag your token, tap the marked square, press WASD / Arrows, or open D-Pad.',
       highlight: '.canvas-container',
-      helperLabel: 'Move for me →',
+      helperLabel: 'Move for me',
       mobilePane: 'map',
       waypoint: { x: 6, y: 5, label: 'STEP HERE' }
     },
     {
       id: 'initiative',
-      badge: 'Move 2 of 7 • Initiative',
-      icon: '⏱️',
-      title: 'Roll for Initiative!',
-      say: "Whoa — the Goblin spots you! Before fighting starts in D&amp;D, everyone rolls a <strong>d20 + DEX</strong> called <strong>Initiative</strong> to see who goes first.",
-      task: '<strong>YOUR TURN:</strong> Click <strong>⚔️ Roll Initiative</strong> in the toolbar above the map!',
+      badge: 'Lesson II of VII · Initiative',
+      icon: 'E',
+      title: 'Roll for Initiative',
+      say: '“The Goblin bares his wooden club. When combat begins, every creature rolls a d20 plus its Dexterity modifier to determine turn order.”',
+      task: 'Your turn: Press Roll Initiative above the battlemap.',
       highlight: '#start-combat-btn',
-      helperLabel: 'Roll for me →',
+      helperLabel: 'Roll for me',
       mobilePane: 'map'
     },
     {
       id: 'target',
-      badge: 'Move 3 of 7 • Targeting',
-      icon: '🎯',
-      title: 'Lock Onto Your Target',
-      say: 'To swing a sword or cast a spell, first tell the tabletop <strong>who</strong> you are aiming at. Click or tap the <strong>Training Goblin</strong> on the map!',
-      task: '<strong>YOUR TURN:</strong> Tap the <strong>👺 Training Goblin</strong> token (a red dashed ring appears).',
+      badge: 'Lesson III of VII · Targeting',
+      icon: 'E',
+      title: 'Choose Your Quarry',
+      say: '“Before swinging steel or invoking a spell, designate who stands in your sights.”',
+      task: 'Your turn: Click or tap the Training Goblin token on the grid.',
       highlight: '.canvas-container',
-      helperLabel: 'Target Goblin →',
+      helperLabel: 'Target Goblin',
       mobilePane: 'map'
     },
     {
       id: 'attack',
-      badge: 'Move 4 of 7 • Attack vs AC',
-      icon: '⚔️',
-      title: 'Strike the Goblin!',
-      say: "Every attack rolls <strong>d20 + Bonus</strong> against the enemy's <strong>Armor Class (AC 11)</strong>. Meet or beat 11 and you <strong>HIT</strong> and roll damage! Roll a <strong>20</strong> and damage DOUBLES!",
-      task: '<strong>YOUR TURN:</strong> Click any <strong>Attack or Spell</strong> on your Hero Sheet!',
+      badge: 'Lesson IV of VII · Attack vs AC',
+      icon: 'E',
+      title: 'Strike the Goblin',
+      say: '“An attack rolls d20 plus your bonus against the foe’s Armor Class (AC 11). Match or exceed it to deal damage. A Natural 20 doubles every damage die.”',
+      task: 'Your turn: Choose any attack or spell from your Character Sheet.',
       highlight: '#abilities-list',
-      helperLabel: 'Attack now →',
+      helperLabel: 'Attack now',
       mobilePane: 'sheet',
       drawerTab: 'sheet'
     },
     {
       id: 'enemy_turn',
-      badge: 'Move 5 of 7 • Enemy Turn',
-      icon: '👺',
-      title: 'My Turn! Watch Out!',
-      say: "Ha! Nice swing! Now it's <strong>MY turn</strong> — I'll play the Goblin against you and swing his wooden club at <strong>YOUR Armor Class (AC)</strong>. Let's see if your armor blocks it!",
-      task: 'Tap below to watch the Goblin take his turn against you.',
+      badge: 'Lesson V of VII · Enemy Turn',
+      icon: 'E',
+      title: 'Brace for the Counterstrike',
+      say: '“Well struck. Now it falls to me to command the Goblin against your Armor Class. Watch the Chronicle to see whether your armor turns the blow.”',
+      task: 'Proceed to watch the Training Goblin take its turn.',
       highlight: '#monster-ai-btn',
-      primaryLabel: '👺 Let Goblin Attack Me!',
+      primaryLabel: 'Run Goblin Turn',
       mobilePane: 'map'
     },
     {
       id: 'check',
-      badge: 'Move 6 of 7 • Ability Check',
-      icon: '🎲',
-      title: 'Dirty Goblin Trick! Roll a Check!',
-      say: 'My Goblin kicks a chair at your legs! Outside plain attacks, D&amp;D uses <strong>Ability Checks</strong>: pick a stat (<strong>STR</strong> to smash it, <strong>DEX</strong> to dodge, <strong>INT</strong> to predict) or roll a <strong>d20</strong>!',
-      task: '<strong>YOUR TURN:</strong> Click any <strong>Stat Box</strong> on your sheet OR press <strong>🎲 d20</strong>!',
+      badge: 'Lesson VI of VII · Ability Check',
+      icon: 'E',
+      title: 'Roll an Ability Check',
+      say: '“The Goblin kicks a stool toward your knees. Beyond plain combat, D&D relies on Ability Checks: click any stat on your sheet (or roll a d20) to meet the danger.”',
+      task: 'Your turn: Click any stat box (STR, DEX, INT…) or roll a d20.',
       highlight: '#stat-blocks',
-      helperLabel: 'Roll DEX Check →',
+      helperLabel: 'Roll DEX Check',
       mobilePane: 'sheet',
       drawerTab: 'sheet'
     },
     {
       id: 'heal',
-      badge: 'Move 7 of 7 • Heal & Rest',
-      icon: '💚',
-      title: 'Patch Yourself Up!',
-      say: "Taking hits is part of every hero's story! You can heal with spells like <em>Cure Wounds</em>, drink potions (<strong>+5 HP</strong>), or hit <strong>🏕️ Rest</strong> between fights to restore full HP &amp; spells.",
-      task: '<strong>YOUR TURN:</strong> Tap <strong>+5</strong> HP, cast a healing ability, OR click <strong>🏕️ Rest</strong>!',
+      badge: 'Lesson VII of VII · Recovery',
+      icon: 'E',
+      title: 'Tend Your Wounds',
+      say: '“Every adventurer bleeds. Patch yourself with a healing spell, add +5 HP as a potion, or take a Long Rest between battles to recover everything.”',
+      task: 'Your turn: Press +5 HP, cast a healing spell, or press Long Rest.',
       highlight: '.hp-adjust-btns',
-      helperLabel: 'Heal me →',
+      helperLabel: 'Heal +5 HP',
       mobilePane: 'sheet',
       drawerTab: 'sheet'
     },
     {
       id: 'finish',
-      badge: 'Final Blow • Victory!',
-      icon: '🏆',
-      title: 'Finish the Training Goblin!',
-      say: "You know movement, initiative, targeting, attacks vs AC, enemy turns, skill checks, and healing! <strong>Now finish off the Training Goblin</strong> to earn your Adventurer's Crest!",
-      task: '<strong>FINALE:</strong> Target the Goblin and attack until he drops to <strong>0 HP</strong>!',
+      badge: 'Finale · Deliver the Blow',
+      icon: 'E',
+      title: 'Finish the Sparring Match',
+      say: '“You command movement, initiative, targeting, attacks, checks, and healing. Bring down the Training Goblin to claim your place at the table.”',
+      task: 'Finale: Strike the Training Goblin until it falls to 0 HP.',
       highlight: '#abilities-list',
-      helperLabel: 'Deliver Final Blow →',
+      helperLabel: 'Deliver Final Blow',
       mobilePane: 'sheet',
       drawerTab: 'sheet'
     },
     {
       id: 'victory',
-      badge: 'Tutorial Complete! 🎉',
-      icon: '👑',
-      title: 'You Are Ready for Adventure!',
-      say: "Bravo, hero! You just fought and won a real D&amp;D duel — from rolling initiative all the way to victory. Now gather your friends with a 5-character room code and conquer a real realm!",
-      task: 'Choose what to do next:',
+      badge: 'Training Complete',
+      icon: 'E',
+      title: 'Ready for the Realm',
+      say: '“Well fought. You have seen a complete D&D encounter from first step to final blow. Gather your companions, share a room code, and write your own chronicle.”',
+      task: 'Select your next course:',
       isVictory: true,
       mobilePane: 'map'
     }
@@ -125,9 +124,7 @@
   let currentHighlighted = null;
   let waitingAdvance = false;
 
-  function bridge() {
-    return window.RealmsTabletop;
-  }
+  function bridge() { return window.RealmsTabletop; }
 
   function clearHighlight() {
     if (currentHighlighted) {
@@ -145,7 +142,7 @@
       <div class="tut-card mentor-card" role="dialog" aria-live="polite">
         <div class="tut-top">
           <span id="md-badge" class="tut-tag"></span>
-          <button id="md-exit-btn" type="button" class="tut-close">Exit Duel ✕</button>
+          <button id="md-exit-btn" type="button" class="tut-close">Leave Duel</button>
         </div>
         <div class="tut-progress"><div id="md-progress" class="tut-progress-fill"></div></div>
         <div class="tut-head">
@@ -219,16 +216,13 @@
       const playBtn = document.createElement('button');
       playBtn.type = 'button';
       playBtn.className = 'tut-btn primary';
-      playBtn.textContent = '⚔️ Start Real Adventure!';
-      playBtn.addEventListener('click', () => {
-        exitDuel();
-        api?.returnToLobby?.();
-      });
+      playBtn.textContent = 'Start Real Table';
+      playBtn.addEventListener('click', () => { exitDuel(); api?.returnToLobby?.(); });
 
       const replayBtn = document.createElement('button');
       replayBtn.type = 'button';
       replayBtn.className = 'tut-btn secondary';
-      replayBtn.textContent = '🔁 Duel Again';
+      replayBtn.textContent = 'Duel Again';
       replayBtn.addEventListener('click', () => startDuel());
 
       actions.appendChild(replayBtn);
@@ -243,7 +237,7 @@
     } else {
       const waitTag = document.createElement('span');
       waitTag.className = 'duel-wait-pill';
-      waitTag.textContent = '⏳ Waiting for your move...';
+      waitTag.textContent = 'Awaiting your action...';
       actions.appendChild(waitTag);
 
       if (st.helperLabel) {
@@ -275,15 +269,11 @@
       waitingAdvance = false;
       if (!active) return;
       stageIdx = Math.min(STAGES.length - 1, stageIdx + 1);
-      // On finishing stage, ensure goblin is targeted automatically for effortless final strike
       if (STAGES[stageIdx].id === 'finish') {
         const api = bridge();
         const gob = api?.getGoblin?.();
-        if (gob && gob.hp <= 0) {
-          stageIdx = STAGES.length - 1;
-        } else if (gob) {
-          api?.selectTarget?.(gob.id);
-        }
+        if (gob && gob.hp <= 0) stageIdx = STAGES.length - 1;
+        else if (gob) api?.selectTarget?.(gob.id);
       }
       renderStage();
     }, delayMs);
@@ -293,18 +283,18 @@
     const api = bridge();
     if (!api) return;
     if (st.id === 'intro') {
-      api.mentorSay('First lesson: Movement! Drag or tap your hero onto the glowing golden tile right beside the Goblin.');
+      api.mentorSay('Lesson I — Movement: move your token onto the brass square beside the Training Goblin.');
       stageIdx = 1;
       renderStage();
     } else if (st.id === 'enemy_turn') {
       const gob = api.getGoblin();
       if (gob && gob.hp > 0) {
         api.dispatch('run_monster_ai', { tokenId: gob.id });
-        showFeedback('👺 <strong>Goblin swings!</strong> Watch the Adventure Log &amp; your HP — AC blocks low rolls!', 'good');
+        showFeedback('The Goblin swings its wooden club. Check the Chronicle for the attack roll vs your AC.', 'good');
       } else {
-        showFeedback('The Goblin is too dizzy to swing — great job!', 'good');
+        showFeedback('The Goblin stumbles off balance before it can swing.', 'good');
       }
-      api.mentorSay('See how my Goblin rolled against your AC? Now let’s practice a D&D Ability Check!');
+      api.mentorSay('Notice how Armor Class shields you from low rolls. Next, let us practice an Ability Check.');
       advanceAfter(1400);
     }
   }
@@ -317,18 +307,9 @@
     if (!hero) return;
 
     switch (st.id) {
-      case 'move':
-        api.dispatch('move_token', { tokenId: hero.id, x: 6, y: 5 });
-        break;
-      case 'initiative':
-        api.dispatch('start_combat', {});
-        break;
-      case 'target':
-        if (gob) {
-          api.selectTarget(gob.id);
-          onSelectToken(gob);
-        }
-        break;
+      case 'move': api.dispatch('move_token', { tokenId: hero.id, x: 6, y: 5 }); break;
+      case 'initiative': api.dispatch('start_combat', {}); break;
+      case 'target': if (gob) { api.selectTarget(gob.id); onSelectToken(gob); } break;
       case 'attack':
         if (gob) {
           api.selectTarget(gob.id);
@@ -336,26 +317,20 @@
           if (atk) api.dispatch('use_ability', { actorTokenId: hero.id, abilityId: atk.id, targetTokenId: gob.id });
         }
         break;
-      case 'check':
-        api.dispatch('roll_dice', { formula: `1d20+${hero.stats?.DEX || 1}`, label: 'DEX Dodge Check' });
-        break;
-      case 'heal':
-        api.dispatch('adjust_hp', { tokenId: hero.id, delta: 5 });
-        break;
+      case 'check': api.dispatch('roll_dice', { formula: `1d20+${hero.stats?.DEX || 1}`, label: 'DEX Check' }); break;
+      case 'heal': api.dispatch('adjust_hp', { tokenId: hero.id, delta: 5 }); break;
       case 'finish':
         if (gob) {
           gob.hp = 0;
-          api.mentorSay('BOOM! Direct hit — the Training Goblin collapses into a heap of hay! Victory!');
+          api.mentorSay('A decisive blow — the Training Goblin topples into the straw.');
           stageIdx = STAGES.length - 1;
           renderStage();
         }
         break;
-      default:
-        break;
+      default: break;
     }
   }
 
-  // Real-time event hooks called from client.js when the player performs actual actions!
   function onAction(action, payload, room) {
     if (!active || waitingAdvance) return;
     const st = STAGES[stageIdx];
@@ -364,45 +339,41 @@
     const hero = api?.getHero?.();
 
     if (st.id === 'move' && action === 'move_token') {
-      if (hero && gob) {
-        const dist = Math.max(Math.abs(hero.x - gob.x), Math.abs(hero.y - gob.y));
-        if (dist <= 2) {
-          showFeedback('✅ <strong>Great footwork!</strong> You closed the distance!', 'good');
-          api.mentorSay('Nice move! Now let’s roll Initiative to see who strikes first.');
-          advanceAfter(800);
-        } else {
-          showFeedback('Almost there! Move closer to the glowing <strong>STEP HERE</strong> tile.', '');
-        }
+      if (hero && gob && Math.max(Math.abs(hero.x - gob.x), Math.abs(hero.y - gob.y)) <= 2) {
+        showFeedback('Well stepped — you have closed to melee range.', 'good');
+        api.mentorSay('Good footwork. Now roll Initiative to determine turn order.');
+        advanceAfter(800);
+      } else {
+        showFeedback('Move a little closer to the marked brass square beside the Goblin.', '');
       }
     } else if (st.id === 'initiative' && action === 'start_combat') {
-      showFeedback('✅ <strong>Initiative rolled!</strong> Gold ring = whose turn it is!', 'good');
-      api.mentorSay('Awesome! Notice the glowing gold ring showing turn order. Next: click the Goblin to target him!');
+      showFeedback('Initiative rolled. The brass ring marks whose turn it is.', 'good');
+      api.mentorSay('Turn order is set. Click the Training Goblin to select your target.');
       advanceAfter(900);
     } else if (st.id === 'attack' && action === 'use_ability') {
       if (gob && gob.hp <= 0) {
-        // Keep the sparring goblin standing on 1 HP just so the player still gets to watch an enemy turn!
         gob.hp = 4;
-        api.mentorSay("WHOA — huge hit! I'll stand him back up at 4 HP so you can see how enemy attacks work next!");
+        api.mentorSay('A mighty strike — I will keep the Goblin upright at 4 HP so you may see how enemy turns resolve.');
       } else {
-        api.mentorSay('Nice strike! Check the Adventure Log to see your attack roll vs AC 11. Now brace yourself — MY turn!');
+        api.mentorSay('Check the Chronicle for your attack roll against AC 11. Brace now for the Goblin’s turn.');
       }
-      showFeedback('✅ <strong>Attack complete!</strong> Check the damage &amp; log!', 'good');
+      showFeedback('Attack resolved — review the roll in the Chronicle.', 'good');
       advanceAfter(1200);
     } else if (st.id === 'check' && action === 'roll_dice') {
-      showFeedback('✅ <strong>Smooth move!</strong> You rolled an Ability Check!', 'good');
-      api.mentorSay('Well dodged! Whenever you try something creative in D&D, roll d20 + that stat. Now let’s practice healing!');
+      showFeedback('Ability check rolled — you clear the kicked stool cleanly.', 'good');
+      api.mentorSay('Well handled. Whenever an action falls outside a normal attack, roll d20 plus that ability score. Now tend your wounds.');
       advanceAfter(1000);
     } else if (st.id === 'heal' && (action === 'adjust_hp' || action === 'long_rest' || action === 'use_ability')) {
-      showFeedback('✅ <strong>Patched up!</strong> Full strength for the finale!', 'good');
-      api.mentorSay('Ready for the grand finale? Knock out that Training Goblin to graduate!');
+      showFeedback('Wounds mended. Ready for the final exchange.', 'good');
+      api.mentorSay('Deliver the final blow to conclude your training.');
       advanceAfter(950);
     } else if (st.id === 'finish' && action === 'use_ability') {
       if (gob && gob.hp <= 0) {
-        showFeedback('🏆 <strong>TRAINING GOBLIN DEFEATED!</strong>', 'good');
-        api.mentorSay('BOOM! Victory is yours — you just conquered your first D&D battle!');
+        showFeedback('Victory — the Training Goblin is defeated.', 'good');
+        api.mentorSay('Victory is yours. You are ready for a true campaign.');
         advanceAfter(1000);
       } else {
-        showFeedback('⚔️ <strong>Goblin has ' + (gob?.hp ?? '?') + ' HP left!</strong> Strike again to finish him!', '');
+        showFeedback(`The Goblin remains standing at ${gob?.hp ?? '?'} HP — strike again.`, '');
       }
     }
   }
@@ -412,8 +383,8 @@
     const st = STAGES[stageIdx];
     const api = bridge();
     if (st.id === 'target' && tok?.kind === 'monster') {
-      showFeedback('🎯 <strong>Locked on!</strong> Red dashed ring means targeted!', 'good');
-      api?.mentorSay?.('Target locked! Now pick any attack or spell from your Character Sheet to strike!');
+      showFeedback('Target acquired. Now select an attack or spell from your sheet.', 'good');
+      api?.mentorSay?.('Target locked. Select an attack or spell from your Character Sheet.');
       advanceAfter(750);
     }
   }
