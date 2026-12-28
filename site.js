@@ -1,23 +1,23 @@
-/* Realms of Valor — Redesigned Interactive Website Script */
+/* Realms of Valor — Website Script (Authentic D&D Edition) */
 (function () {
   const Engine = window.RealmsEngine;
   const SFX = window.RealmsSFX;
   if (!Engine) return;
 
   const THEMES = {
-    tavern: { floorA: '#543b27', floorB: '#493321', wall: '#241811', hazard: '#e86a24', cover: '#734f30' },
-    crypt:  { floorA: '#2e3342', floorB: '#262b38', wall: '#12151e', hazard: '#1f7a8c', cover: '#474f66' },
-    forest: { floorA: '#2d4c2a', floorB: '#264123', wall: '#192a17', hazard: '#2980b9', cover: '#1d5730' },
-    lair:   { floorA: '#322228', floorB: '#281b20', wall: '#130c0f', hazard: '#f05a14', cover: '#52323a' }
+    tavern: { floorA: '#503926', floorB: '#463120', wall: '#20150e', hazard: '#c2571f', cover: '#6d4a2d' },
+    crypt:  { floorA: '#323438', floorB: '#2a2c30', wall: '#141416', hazard: '#2c5d6b', cover: '#47474b' },
+    forest: { floorA: '#2f4528', floorB: '#283b22', wall: '#192416', hazard: '#2c6582', cover: '#214d28' },
+    lair:   { floorA: '#332420', floorB: '#291c19', wall: '#140e0c', hazard: '#c44618', cover: '#4d322b' }
   };
 
   const CLASS_ROLES = {
-    fighter: 'Frontline Tank • Heavy Melee',
-    wizard:  'Arcane Artillery • AoE Spells',
-    rogue:   'Stealth Striker • Critical Hits',
-    cleric:  'Radiant Healer • Support & Smite',
-    ranger:  'Long-Range Hunter • Versatile',
-    bard:    'Enchantment Support • Thunder & Healing'
+    fighter: 'Martial Frontline & Heavy Armor',
+    wizard:  'Arcane Scholar & Evocation Spells',
+    rogue:   'Skirmisher, Finesse & Precision',
+    cleric:  'Divine Healer & Radiant Champion',
+    ranger:  'Wilderness Hunter & Marksman',
+    bard:    'Enchantment, Lore & Inspiration'
   };
 
   const REALM_IMAGES = {
@@ -28,28 +28,28 @@
   };
 
   const REALM_TAGS = {
-    tavern: 'Starter Encounter • Hearthlight',
-    crypt:  'Undead Dungeon • Arcane Ruins',
-    forest: 'Woodland Ambush • Night Trail',
-    lair:   'Boss Arena • Molten Cavern'
+    tavern: 'Plate I · Hearthside Inn',
+    crypt:  'Plate II · Sunken Ruins',
+    forest: 'Plate III · Night Trail',
+    lair:   'Plate IV · Dragon Hoard'
   };
 
-  const THREAT = {
-    goblin:   { label: 'Skirmisher', cls: '' },
-    skeleton: { label: 'Ranged', cls: '' },
-    orc:      { label: 'Bruiser', cls: '' },
-    cultist:  { label: 'Caster', cls: '' },
-    mimic:    { label: 'Ambush', cls: '' },
-    dragon:   { label: 'BOSS', cls: 'boss' }
+  const MONSTER_META = {
+    goblin:   { cr: 'CR 1/4', type: 'Small humanoid (goblinoid), chaotic evil' },
+    skeleton: { cr: 'CR 1/4', type: 'Medium undead, lawful evil' },
+    orc:      { cr: 'CR 1/2', type: 'Medium humanoid (orc), chaotic evil' },
+    cultist:  { cr: 'CR 1',   type: 'Medium humanoid, dark devotion' },
+    mimic:    { cr: 'CR 2',   type: 'Medium monstrosity (shapechanger)' },
+    dragon:   { cr: 'CR 10 · Boss', type: 'Large dragon, chaotic evil', boss: true }
   };
 
-  // Header scroll glass transition
+  // Scroll header state
   const siteHeader = document.getElementById('site-header');
   window.addEventListener('scroll', () => {
     if (siteHeader) siteHeader.classList.toggle('scrolled', window.scrollY > 24);
   }, { passive: true });
 
-  // Mobile menu
+  // Mobile nav
   const mobileMenuBtn = document.getElementById('mobile-menu-btn');
   const siteNav = document.getElementById('site-nav');
   if (mobileMenuBtn && siteNav) {
@@ -57,7 +57,7 @@
     siteNav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => siteNav.classList.remove('open')));
   }
 
-  // PWA service worker + install
+  // PWA Service Worker + Install
   let deferredPrompt = null;
   const navInstallBtn = document.getElementById('nav-install-btn');
   const dlInstallBtn = document.getElementById('dl-install-pwa-btn');
@@ -66,7 +66,6 @@
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
   }
-
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
@@ -80,14 +79,14 @@
       deferredPrompt = null;
       if (navInstallBtn) navInstallBtn.classList.add('hidden');
     } else if (pwaHintText) {
-      pwaHintText.textContent = 'iPhone/iPad Safari: tap Share → Add to Home Screen. Chrome/Edge: tap Install icon in the address bar.';
-      pwaHintText.style.color = '#ffe08a';
+      pwaHintText.textContent = 'iOS Safari: tap Share, then Add to Home Screen. Chrome or Edge: use the install icon in the address bar.';
+      pwaHintText.style.color = '#e3c271';
     }
   }
   if (navInstallBtn) navInstallBtn.addEventListener('click', installPwa);
   if (dlInstallBtn) dlInstallBtn.addEventListener('click', installPwa);
 
-  // Quick join form
+  // Quick Join Room Code
   const quickJoinForm = document.getElementById('quick-join-form');
   const quickRoomInput = document.getElementById('quick-room-code');
   if (quickJoinForm) {
@@ -98,50 +97,7 @@
     });
   }
 
-  // Floating Golden Ember Particles on Hero
-  const emberCanvas = document.getElementById('hero-embers');
-  if (emberCanvas) {
-    const ectx = emberCanvas.getContext('2d');
-    let embers = [];
-    function resizeEmbers() {
-      emberCanvas.width = emberCanvas.clientWidth || window.innerWidth;
-      emberCanvas.height = emberCanvas.clientHeight || 680;
-    }
-    resizeEmbers();
-    window.addEventListener('resize', resizeEmbers);
-    for (let i = 0; i < 42; i++) {
-      embers.push({
-        x: Math.random() * emberCanvas.width,
-        y: Math.random() * emberCanvas.height,
-        r: 1 + Math.random() * 2.4,
-        vy: 0.35 + Math.random() * 0.9,
-        vx: (Math.random() - 0.5) * 0.35,
-        a: 0.25 + Math.random() * 0.65
-      });
-    }
-    function tickEmbers() {
-      ectx.clearRect(0, 0, emberCanvas.width, emberCanvas.height);
-      embers.forEach((p) => {
-        p.y -= p.vy;
-        p.x += p.vx + Math.sin(p.y * 0.02) * 0.25;
-        if (p.y < -10) {
-          p.y = emberCanvas.height + 10;
-          p.x = Math.random() * emberCanvas.width;
-        }
-        ectx.beginPath();
-        ectx.fillStyle = `rgba(255, 200, 95, ${p.a})`;
-        ectx.shadowColor = '#f59f00';
-        ectx.shadowBlur = 10;
-        ectx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ectx.fill();
-      });
-      ectx.shadowBlur = 0;
-      requestAnimationFrame(tickEmbers);
-    }
-    tickEmbers();
-  }
-
-  // Enhanced Mini Tactical Map Renderer
+  // Hand-drawn cartographic grid renderer
   function renderMapCanvas(canvas, mapObj, tokens, pingTile, phase = 0) {
     const ctx = canvas.getContext('2d');
     const tileW = canvas.width / mapObj.cols;
@@ -158,56 +114,64 @@
         ctx.fillRect(px, py, tileW, tileH);
 
         if (mapObj.theme === 'tavern' && tile === 0) {
-          ctx.fillStyle = 'rgba(0,0,0,0.08)';
+          ctx.fillStyle = 'rgba(0,0,0,0.14)';
           ctx.fillRect(px, py + tileH * 0.5, tileW, 1);
         }
         if (tile === 1) {
           ctx.fillStyle = pal.wall;
           ctx.fillRect(px, py, tileW, tileH);
-          ctx.fillStyle = 'rgba(255,255,255,0.04)';
-          ctx.fillRect(px + 2, py + 2, tileW - 4, 4);
+          ctx.strokeStyle = 'rgba(200,155,60,0.08)';
+          ctx.strokeRect(px + 1, py + 1, tileW - 2, tileH - 2);
         } else if (tile === 2) {
-          const glow = 0.72 + Math.sin(phase * 1.6 + x + y) * 0.18;
           ctx.save();
-          ctx.globalAlpha = glow;
+          ctx.globalAlpha = 0.78 + Math.sin(phase * 1.2 + x + y) * 0.14;
           ctx.fillStyle = pal.hazard;
           ctx.fillRect(px + 1.5, py + 1.5, tileW - 3, tileH - 3);
           ctx.restore();
         } else if (tile === 3) {
           ctx.fillStyle = pal.cover;
           ctx.beginPath();
-          const pad = tileW * 0.14;
-          ctx.roundRect(px + pad, py + pad, tileW - pad * 2, tileH - pad * 2, 6);
+          const pad = tileW * 0.15;
+          ctx.roundRect(px + pad, py + pad, tileW - pad * 2, tileH - pad * 2, 4);
           ctx.fill();
-          ctx.strokeStyle = 'rgba(255,220,160,0.12)';
+          ctx.strokeStyle = 'rgba(232,210,165,0.16)';
           ctx.stroke();
         } else if (tile === 4) {
-          ctx.font = `${Math.round(tileW * 0.5)}px "Segoe UI Emoji", serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('🧰', px + tileW / 2, py + tileH / 2);
+          ctx.fillStyle = '#c89b3c';
+          ctx.fillRect(px + tileW * 0.26, py + tileH * 0.3, tileW * 0.48, tileH * 0.4);
+          ctx.strokeStyle = '#3a2410';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(px + tileW * 0.26, py + tileH * 0.3, tileW * 0.48, tileH * 0.4);
         }
-        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-        ctx.lineWidth = 0.7;
+        ctx.strokeStyle = 'rgba(20, 14, 10, 0.28)';
+        ctx.lineWidth = 0.8;
         ctx.strokeRect(px, py, tileW, tileH);
       }
     }
 
-    // Subtle warm tabletop vignette
-    const vg = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, canvas.width * 0.18, canvas.width / 2, canvas.height / 2, canvas.width * 0.65);
-    vg.addColorStop(0, 'rgba(255,190,100,0.06)');
-    vg.addColorStop(1, 'rgba(0,0,0,0.34)');
+    // Subtle aged candlelight vignette
+    const vg = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, canvas.width * 0.16, canvas.width / 2, canvas.height / 2, canvas.width * 0.65);
+    vg.addColorStop(0, 'rgba(230, 185, 110, 0.06)');
+    vg.addColorStop(1, 'rgba(0, 0, 0, 0.38)');
     ctx.fillStyle = vg;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Subtle compass marker
+    ctx.save();
+    ctx.font = 'bold 11px Cinzel, Georgia, serif';
+    ctx.fillStyle = 'rgba(227, 194, 113, 0.5)';
+    ctx.textAlign = 'right';
+    ctx.fillText('N ↑', canvas.width - 12, 20);
+    ctx.restore();
 
     if (pingTile && pingTile.alpha > 0.02) {
       const cx = pingTile.x * tileW + tileW / 2;
       const cy = pingTile.y * tileH + tileH / 2;
       ctx.save();
-      ctx.strokeStyle = `rgba(255, 220, 125, ${pingTile.alpha})`;
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = `rgba(227, 194, 113, ${pingTile.alpha})`;
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.arc(cx, cy, tileW * (0.35 + (1 - pingTile.alpha) * 1.15), 0, Math.PI * 2);
+      ctx.arc(cx, cy, tileW * (0.35 + (1 - pingTile.alpha) * 1.1), 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
@@ -215,48 +179,49 @@
     (tokens || []).forEach((tok) => {
       const cx = tok.x * tileW + tileW / 2;
       const cy = tok.y * tileH + tileH / 2;
-      const r = tileW * 0.37;
+      const r = tileW * 0.36;
       if (tok.active) {
         ctx.save();
-        ctx.strokeStyle = '#ffd43b';
-        ctx.lineWidth = 2.8 + Math.sin(phase * 1.8) * 0.9;
+        ctx.strokeStyle = '#e3c271';
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
       ctx.save();
-      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.fillStyle = 'rgba(0,0,0,0.48)';
       ctx.beginPath();
-      ctx.arc(cx + 2, cy + 3, r, 0, Math.PI * 2);
+      ctx.arc(cx + 1.5, cy + 2.5, r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = tok.color;
+      ctx.fillStyle = tok.isHero ? '#7c1f1f' : '#2d3b22';
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.fill();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = tok.isHero ? '#ffe08a' : '#ffffff';
+      ctx.strokeStyle = tok.isHero ? '#e3c271' : '#a8997f';
       ctx.stroke();
-      ctx.font = `${Math.round(tileW * 0.45)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
+      ctx.font = `bold ${Math.round(tileW * 0.38)}px Cinzel, Georgia, serif`;
+      ctx.fillStyle = '#f2e8d4';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(tok.icon, cx, cy);
+      ctx.fillText(tok.glyph || 'H', cx, cy + 1);
       ctx.restore();
     });
   }
 
-  // Hero Live Canvas
+  // Hero Plate Preview Canvas
   const heroCanvas = document.getElementById('hero-preview-canvas');
   const pingLabel = document.getElementById('preview-ping-label');
   if (heroCanvas) {
     const heroMap = Engine.MAPS.tavern;
     const demoTokens = [
-      { x: 4, y: 4, icon: '⚔️', color: '#d9483b', isHero: true, active: true },
-      { x: 3, y: 6, icon: '🧙', color: '#4c6ef5', isHero: true },
-      { x: 6, y: 7, icon: '🏹', color: '#0ca678', isHero: true },
-      { x: 12, y: 2, icon: '👺', color: '#5c940d' },
-      { x: 13, y: 7, icon: '👺', color: '#5c940d' },
-      { x: 10, y: 5, icon: '👹', color: '#c92a2a' }
+      { x: 4, y: 4, glyph: 'F', isHero: true, active: true },
+      { x: 3, y: 6, glyph: 'W', isHero: true },
+      { x: 6, y: 7, glyph: 'R', isHero: true },
+      { x: 12, y: 2, glyph: 'G' },
+      { x: 13, y: 7, glyph: 'G' },
+      { x: 10, y: 5, glyph: 'O' }
     ];
     let ping = null;
     let phase = 0;
@@ -267,22 +232,22 @@
       const gy = Math.floor(((evt.clientY - rect.top) / rect.height) * heroMap.rows);
       ping = { x: gx, y: gy, alpha: 1 };
       if (SFX) SFX.click();
-      if (pingLabel) pingLabel.textContent = `📍 Pinged tile (${gx + 1}, ${gy + 1})`;
+      if (pingLabel) pingLabel.textContent = `Square ${String.fromCharCode(65 + (gx % 16))}${gy + 1}`;
     });
 
-    function animateHeroMap() {
-      phase += 0.06;
+    function tick() {
+      phase += 0.05;
       if (ping) {
         ping.alpha = Math.max(0, ping.alpha - 0.025);
         if (ping.alpha <= 0) ping = null;
       }
       renderMapCanvas(heroCanvas, heroMap, demoTokens, ping, phase);
-      requestAnimationFrame(animateHeroMap);
+      requestAnimationFrame(tick);
     }
-    animateHeroMap();
+    tick();
   }
 
-  // Class Showcase
+  // Class Folio Showcase
   const classTabsEl = document.getElementById('hero-class-tabs');
   const classDetailEl = document.getElementById('hero-class-detail');
   let activeClassId = 'fighter';
@@ -294,7 +259,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `class-tab-btn ${cls.id === activeClassId ? 'active' : ''}`;
-      btn.innerHTML = `<span class="cls-emoji">${cls.icon}</span><span>${cls.name}</span>`;
+      btn.textContent = cls.name;
       btn.addEventListener('click', () => {
         activeClassId = cls.id;
         if (SFX) SFX.click();
@@ -312,7 +277,7 @@
         <div class="cls-ability-item">
           <div class="cls-ability-top">
             <span>${ab.name}</span>
-            <span class="cls-use-badge">${typeof ab.uses === 'number' ? `${ab.uses}/rest` : 'At-Will'}</span>
+            <span class="cls-use-badge">${typeof ab.uses === 'number' ? `${ab.uses} / Rest` : 'At-Will'}</span>
           </div>
           <p>${ab.desc}</p>
         </div>
@@ -322,29 +287,29 @@
     classDetailEl.innerHTML = `
       <div>
         <div class="cls-badge-header">
-          <div class="cls-avatar" style="background:${cls.color};--cls-glow:${cls.color}66">${cls.icon}</div>
+          <div class="cls-avatar" style="background:#541a1a"><span style="font-family:Cinzel,serif;font-weight:800;color:#e3c271;font-size:1.6rem">${cls.name[0]}</span></div>
           <div>
             <h3>${cls.name}</h3>
             <span class="cls-role-tag">${CLASS_ROLES[cls.id] || 'Adventurer'}</span>
           </div>
         </div>
         <div class="cls-pills">
-          <span class="cls-pill">❤️ ${cls.maxHp} Max HP</span>
-          <span class="cls-pill">🛡️ AC ${cls.ac}</span>
-          <span class="cls-pill">👣 Speed ${cls.speed} tiles</span>
+          <span class="cls-pill"><strong>HP</strong> ${cls.maxHp}</span>
+          <span class="cls-pill"><strong>AC</strong> ${cls.ac}</span>
+          <span class="cls-pill"><strong>Speed</strong> ${cls.speed * 5} ft.</span>
         </div>
         <div class="cls-stats-grid">${statsHtml}</div>
-        <a href="./play.html?class=${encodeURIComponent(cls.id)}" class="btn-gold full shimmer">⚔️ Play as ${cls.name} →</a>
+        <a href="./play.html?class=${encodeURIComponent(cls.id)}" class="btn-crimson full">Play as ${cls.name}</a>
       </div>
       <div>
-        <div class="cls-abilities-title">Signature Actions &amp; Spells</div>
+        <div class="cls-abilities-title">Features, Attacks &amp; Spells</div>
         <div class="cls-abilities-grid">${abilitiesHtml}</div>
       </div>
     `;
   }
   renderClassShowcase();
 
-  // Four Painted Realms Gallery with Art <-> Grid Toggle!
+  // Four Battlefields Atlas
   const mapsGalleryEl = document.getElementById('maps-gallery');
   if (mapsGalleryEl) {
     mapsGalleryEl.innerHTML = '';
@@ -365,25 +330,25 @@
       canvas.className = 'hidden-layer';
       const tokens = (m.defaultSpawns || []).map((sp) => {
         const mon = Engine.MONSTERS[sp.type] || Engine.MONSTERS.goblin;
-        return { x: sp.x, y: sp.y, icon: mon.icon, color: mon.color };
+        return { x: sp.x, y: sp.y, glyph: mon.name[0] };
       });
-      tokens.push({ x: 2, y: 5, icon: '⚔️', color: '#d9483b', isHero: true });
+      tokens.push({ x: 2, y: 5, glyph: 'H', isHero: true });
       renderMapCanvas(canvas, m, tokens);
 
       const toggleBtn = document.createElement('button');
       toggleBtn.type = 'button';
       toggleBtn.className = 'map-toggle-btn';
-      toggleBtn.textContent = '🗺️ View Grid';
+      toggleBtn.textContent = 'View Grid';
       toggleBtn.addEventListener('click', () => {
         const showingGrid = !canvas.classList.contains('hidden-layer');
         canvas.classList.toggle('hidden-layer', showingGrid);
-        toggleBtn.textContent = showingGrid ? '🗺️ View Grid' : '🎨 View Art';
+        toggleBtn.textContent = showingGrid ? 'View Grid' : 'View Painting';
         if (SFX) SFX.click();
       });
 
       const badge = document.createElement('span');
       badge.className = 'map-badge-chip';
-      badge.textContent = REALM_TAGS[m.id] || 'Encounter Map';
+      badge.textContent = REALM_TAGS[m.id] || 'Battlefield';
 
       media.appendChild(img);
       media.appendChild(canvas);
@@ -396,8 +361,8 @@
         <h3>${m.name}</h3>
         <p>${m.description}</p>
         <div class="map-card-footer">
-          <span class="map-meta">16&times;11 Grid &bull; ${(m.defaultSpawns || []).length} Default Enemies</span>
-          <a href="./play.html?map=${encodeURIComponent(m.id)}" class="btn-gold small">Launch Realm →</a>
+          <span class="map-meta">16&times;11 Grid &middot; ${(m.defaultSpawns || []).length} Encounters</span>
+          <a href="./play.html?map=${encodeURIComponent(m.id)}" class="btn-brass-outline small">Open Map</a>
         </div>
       `;
 
@@ -407,78 +372,43 @@
     });
   }
 
-  // Bestiary
+  // Monster Manual 5e-style Stat Blocks
   const bestiaryGridEl = document.getElementById('bestiary-grid');
   if (bestiaryGridEl) {
     bestiaryGridEl.innerHTML = '';
     Object.values(Engine.MONSTERS).forEach((mon) => {
-      const th = THREAT[mon.type] || { label: 'Foe', cls: '' };
+      const meta = MONSTER_META[mon.type] || { cr: 'CR 1', type: 'Medium creature' };
       const card = document.createElement('div');
-      card.className = `monster-card ${th.cls}`;
+      card.className = `statblock ${meta.boss ? 'boss' : ''}`;
       card.innerHTML = `
-        <span class="threat-badge ${th.cls}">${th.label}</span>
-        <div class="monster-icon" style="background:${mon.color}">${mon.icon}</div>
-        <div>
+        <div class="sb-head">
           <h3>${mon.name}</h3>
-          <div class="monster-stats">❤️ ${mon.maxHp} HP &bull; 🛡️ AC ${mon.ac} &bull; Init +${mon.initBonus}</div>
-          <div class="monster-atk">Attack: <strong>${mon.attackName}</strong> (+${mon.toHit} to hit, ${mon.damageDice}+${mon.damageBonus})</div>
+          <span class="sb-cr">${meta.cr}</span>
         </div>
+        <div class="sb-sub">${meta.type}</div>
+        <div class="sb-props">
+          <span><strong>AC</strong> ${mon.ac}</span>
+          <span><strong>HP</strong> ${mon.maxHp}</span>
+          <span><strong>Init</strong> +${mon.initBonus}</span>
+        </div>
+        <div class="sb-action"><em>${mon.attackName}.</em> Melee or Ranged Attack: +${mon.toHit} to hit. <em>Hit:</em> ${mon.damageDice} + ${mon.damageBonus} damage.</div>
       `;
       bestiaryGridEl.appendChild(card);
     });
   }
 
-  // Dice Shrine Demo + Spark Burst + SFX
+  // Dice Tray Demo
   const rollDisplay = document.getElementById('demo-roll-display');
   const rollHistoryEl = document.getElementById('demo-roll-history');
   const demoForm = document.getElementById('demo-dice-form');
   const demoInput = document.getElementById('demo-dice-input');
   const demoMuteBtn = document.getElementById('demo-mute-btn');
-  const sparkCanvas = document.getElementById('dice-sparks');
   const history = [];
-  let sparks = [];
 
   if (demoMuteBtn && SFX) {
-    const syncMute = () => { demoMuteBtn.textContent = SFX.isMuted() ? '🔇 SFX Off' : '🔊 SFX On'; };
+    const syncMute = () => { demoMuteBtn.textContent = SFX.isMuted() ? 'Sound Off' : 'Sound On'; };
     syncMute();
     demoMuteBtn.addEventListener('click', () => { SFX.toggleMute(); syncMute(); });
-  }
-
-  function spawnSparks(color = '#ffd43b', count = 28) {
-    if (!sparkCanvas) return;
-    sparkCanvas.width = sparkCanvas.clientWidth || 800;
-    sparkCanvas.height = sparkCanvas.clientHeight || 360;
-    const cx = sparkCanvas.width * 0.72;
-    const cy = sparkCanvas.height * 0.45;
-    for (let i = 0; i < count; i++) {
-      const ang = Math.random() * Math.PI * 2;
-      const spd = 2 + Math.random() * 5.5;
-      sparks.push({ x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, color, r: 2 + Math.random() * 3 });
-    }
-  }
-
-  if (sparkCanvas) {
-    const sctx = sparkCanvas.getContext('2d');
-    function tickSparks() {
-      if (sparks.length > 0) {
-        sctx.clearRect(0, 0, sparkCanvas.width, sparkCanvas.height);
-        sparks = sparks.filter((s) => s.life > 0.02);
-        sparks.forEach((s) => {
-          s.x += s.vx;
-          s.y += s.vy;
-          s.vy += 0.1;
-          s.life -= 0.025;
-          sctx.globalAlpha = s.life;
-          sctx.fillStyle = s.color;
-          sctx.beginPath();
-          sctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-          sctx.fill();
-        });
-        sctx.globalAlpha = 1;
-      }
-      requestAnimationFrame(tickSparks);
-    }
-    tickSparks();
   }
 
   function runDemoRoll(formula) {
@@ -492,23 +422,16 @@
     rollDisplay.classList.remove('crit', 'fumble', 'tumble');
     void rollDisplay.offsetWidth;
     rollDisplay.classList.add('tumble');
-    if (res.crit) {
-      rollDisplay.classList.add('crit');
-      spawnSparks('#ffe066', 44);
-    } else if (res.fumble) {
-      rollDisplay.classList.add('fumble');
-      spawnSparks('#ff6b6b', 22);
-    } else {
-      spawnSparks('#f2ba54', 12);
-    }
+    if (res.crit) rollDisplay.classList.add('crit');
+    else if (res.fumble) rollDisplay.classList.add('fumble');
 
-    const status = res.crit ? ' 🌟 NATURAL 20 CRIT!' : res.fumble ? ' 💀 NATURAL 1 FUMBLE!' : '';
+    const status = res.crit ? ' — Natural 20 Critical' : res.fumble ? ' — Natural 1 Fumble' : '';
     rollDisplay.innerHTML = `
       <div class="demo-roll-label">Rolled ${res.formula}${status}</div>
       <div class="demo-d20-stage"><div class="d20-poly"><span class="demo-roll-number">${res.total}</span></div></div>
-      <div class="demo-roll-breakdown">Breakdown: [${res.breakdown.join(' ')}]</div>
+      <div class="demo-roll-breakdown">Dice: [${res.breakdown.join(' ')}]</div>
     `;
-    history.unshift(`${res.formula}: ${res.total}${res.crit ? '!' : ''}`);
+    history.unshift(`${res.formula}: ${res.total}`);
     if (history.length > 6) history.pop();
     if (rollHistoryEl) rollHistoryEl.innerHTML = history.map((h) => `<span class="history-chip">${h}</span>`).join('');
   }
